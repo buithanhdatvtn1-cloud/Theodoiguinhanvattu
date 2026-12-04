@@ -781,20 +781,47 @@
         // =========================================================================
         // 2. KHỞI TẠO DỮ LIỆU LOCALSTORAGE (TÀI KHOẢN & DỮ LIỆU MẪU 2026)
         // =========================================================================
+        function buildDefaultUsersMap() {
+            const map = {};
+            ALLOWED_USERS.forEach(u => {
+                map[u] = {
+                    password: String(123456),
+                    mustChangePassword: true
+                };
+            });
+            return map;
+        }
+
         function initStorage() {
-            let usersMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || 'null');
-            if (!usersMap) {
-                usersMap = {};
-                ALLOWED_USERS.forEach(u => {
-                    usersMap[u] = {
-                        password: '123456',
-                        mustChangePassword: true
-                    };
-                });
-                localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(usersMap));
+            let usersMap = null;
+            try {
+                usersMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || 'null');
+            } catch (_) {
+                usersMap = null;
             }
 
-            let records = JSON.parse(localStorage.getItem(STORAGE_KEYS.RECORDS) || 'null');
+            if (!usersMap || typeof usersMap !== 'object' || Object.keys(usersMap).length === 0) {
+                usersMap = buildDefaultUsersMap();
+            } else {
+                const defaults = buildDefaultUsersMap();
+                ALLOWED_USERS.forEach(u => {
+                    if (!usersMap[u] || typeof usersMap[u].password === 'undefined') {
+                        usersMap[u] = defaults[u];
+                    } else {
+                        usersMap[u].password = String(usersMap[u].password);
+                        usersMap[u].mustChangePassword = Boolean(usersMap[u].mustChangePassword);
+                    }
+                });
+            }
+            localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(usersMap));
+
+            let records = null;
+            try {
+                records = JSON.parse(localStorage.getItem(STORAGE_KEYS.RECORDS) || 'null');
+            } catch (_) {
+                records = null;
+            }
+
             if (Array.isArray(records) && records.length > 0) {
                 records = records.map(r => ({
                     ...r,
@@ -1007,7 +1034,12 @@
         }
 
         function getUsersMap() {
-            return JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
+            try {
+                const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
+                return (parsed && typeof parsed === 'object') ? parsed : buildDefaultUsersMap();
+            } catch (_) {
+                return buildDefaultUsersMap();
+            }
         }
 
         function saveUsersMap(map, skipSync = false) {
@@ -1018,7 +1050,12 @@
         }
 
         function getRecords() {
-            return JSON.parse(localStorage.getItem(STORAGE_KEYS.RECORDS) || '[]');
+            try {
+                const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.RECORDS) || '[]');
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
         }
 
         function saveRecords(list, skipSync = false) {
@@ -1059,14 +1096,13 @@
             setSyncStatusBadge('syncing', 'Đang đồng bộ...');
 
             try {
-                // Thêm timestamp chống cache trình duyệt trên điện thoại / máy tính
                 const urlWithNoCache = `${APPS_SCRIPT_URL}?t=${Date.now()}`;
                 const res = await fetch(urlWithNoCache, {
                     method: 'GET',
                     cache: 'no-store'
                 });
                 const data = await res.json();
-                if (data.status === 'ok') {
+                if (data && data.status === 'ok') {
                     if (Array.isArray(data.records) && data.records.length > 0) {
                         const normalizedRecords = data.records.map(r => ({
                             ...r,
@@ -1083,15 +1119,19 @@
                         }
                     }
 
-                    if (data.usersMap && Object.keys(data.usersMap).length > 0) {
+                    if (data.usersMap && typeof data.usersMap === 'object' && Object.keys(data.usersMap).length > 0) {
                         const currentUsers = getUsersMap();
-                        const merged = { ...currentUsers, ...data.usersMap };
+                        const merged = { ...currentUsers };
+                        ALLOWED_USERS.forEach(u => {
+                            const remoteUser = data.usersMap[u];
+                            if (remoteUser && typeof remoteUser.password !== 'undefined' && String(remoteUser.password).trim() !== '') {
+                                merged[u] = {
+                                    password: String(remoteUser.password),
+                                    mustChangePassword: Boolean(remoteUser.mustChangePassword)
+                                };
+                            }
+                        });
                         saveUsersMap(merged, true);
-                    } else {
-                        const localUsers = getUsersMap();
-                        if (Object.keys(localUsers).length > 0) {
-                            await pushCloudData('syncUsers', { usersMap: localUsers });
-                        }
                     }
 
                     if (currentUser) {
@@ -1157,6 +1197,7 @@
         function togglePasswordVisibility(inputId, iconId) {
             const input = document.getElementById(inputId);
             const icon = document.getElementById(iconId);
+            if (!input || !icon) return;
             if (input.type === 'password') {
                 input.type = 'text';
                 icon.classList.remove('fa-eye');
@@ -1170,6 +1211,8 @@
 
         document.getElementById('login-form').addEventListener('submit', function(e) {
             e.preventDefault();
+            initStorage();
+
             const usernameInput = document.getElementById('username').value.trim().toLowerCase();
             const passwordInput = document.getElementById('password').value;
             const errorBox = document.getElementById('login-error');
@@ -1184,7 +1227,9 @@
             }
 
             const userObj = usersMap[usernameInput];
-            if (userObj.password !== passwordInput) {
+            const storedPassword = String(userObj.password ?? '');
+
+            if (storedPassword !== passwordInput) {
                 errorText.textContent = 'Mật khẩu không chính xác. Vui lòng kiểm tra lại.';
                 errorBox.classList.remove('hidden');
                 return;
@@ -1192,7 +1237,7 @@
 
             errorBox.classList.add('hidden');
 
-            if (userObj.mustChangePassword || userObj.password === '123456') {
+            if (userObj.mustChangePassword || storedPassword === '123456') {
                 pendingFirstLoginUser = usernameInput;
                 document.getElementById('force-pw-username').textContent = usernameInput;
                 document.getElementById('new-pw-input').value = '';
@@ -1256,7 +1301,6 @@
             initDashboardControls();
             updateDashboard();
             renderTable();
-            // Tải ngay dữ liệu mới nhất từ Google Sheet khi vào màn hình chính
             fetchCloudData(false);
         }
 
@@ -1295,7 +1339,7 @@
             const usersMap = getUsersMap();
             if (!currentUser || !usersMap[currentUser]) return;
 
-            if (usersMap[currentUser].password !== oldPw) {
+            if (String(usersMap[currentUser].password) !== oldPw) {
                 errorText.textContent = 'Mật khẩu hiện tại không chính xác.';
                 errorBox.classList.remove('hidden');
                 return;
@@ -1474,12 +1518,10 @@
                 }
             }
 
-            // Tính toán 4 chỉ số KPI
             const totalCost = filteredRecords.reduce((sum, r) => sum + Number(r.amount || 0), 0);
             const totalTrips = filteredRecords.length;
             const totalPackages = filteredRecords.reduce((sum, r) => sum + Number(r.packages || 0), 0);
 
-            // Tính chi phí theo từng Tổ/Trạm
             const stationTotals = {};
             STATIONS.forEach(st => stationTotals[st] = 0);
             filteredRecords.forEach(r => {
@@ -1497,7 +1539,6 @@
                 }
             });
 
-            // Cập nhật DOM KPI
             document.getElementById('kpi-total-cost').textContent = formatCurrency(totalCost);
             document.getElementById('kpi-period-label').innerHTML = `<i class="fa-regular fa-calendar"></i> ${periodLabel}`;
             document.getElementById('kpi-total-trips').textContent = totalTrips.toLocaleString('vi-VN');
@@ -1506,7 +1547,6 @@
             document.getElementById('kpi-top-station-cost').textContent = topStationCost > 0 ? formatCurrency(topStationCost) : '0 ₫';
             document.getElementById('time-chart-title').textContent = chartTitle;
 
-            // Vẽ lại 2 biểu đồ & Tổng hợp người trả tiền
             renderCharts(timeLabels, timeData, stationTotals);
             renderPayerSummary(filteredRecords, totalCost);
         }
@@ -1945,22 +1985,21 @@
 
             list.forEach(r => {
                 const row = [
-                    `"${r.station.replace(/"/g, '""')}"`,
+                    `"${String(r.station || '').replace(/"/g, '""')}"`,
                     `"${formatDateVN(r.date)}"`,
-                    `"${r.sender.replace(/"/g, '""')}"`,
-                    `"${r.receiver.replace(/"/g, '""')}"`,
-                    `"${r.content.replace(/"/g, '""')}"`,
+                    `"${String(r.sender || '').replace(/"/g, '""')}"`,
+                    `"${String(r.receiver || '').replace(/"/g, '""')}"`,
+                    `"${String(r.content || '').replace(/"/g, '""')}"`,
                     r.packages,
                     r.amount,
-                    `"${(r.payer || '').replace(/"/g, '""')}"`,
-                    `"${r.voucher.replace(/"/g, '""')}"`,
-                    `"${(r.note || '').replace(/"/g, '""')}"`
+                    `"${String(r.payer || '').replace(/"/g, '""')}"`,
+                    `"${String(r.voucher || '').replace(/"/g, '""')}"`,
+                    `"${String(r.note || '').replace(/"/g, '""')}"`
                 ];
                 csvRows.push(row.join(','));
             });
 
-            const csvString = '﻿' + csvRows.join('
-');
+            const csvString = '\uFEFF' + csvRows.join('\n');
             const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
@@ -2073,20 +2112,18 @@
 
             await fetchCloudData(false);
 
-            const savedSession = localStorage.getItem(STORAGE_KEYS.SESSION);
+            const savedSession = (localStorage.getItem(STORAGE_KEYS.SESSION) || '').trim().toLowerCase();
             const usersMap = getUsersMap();
             if (savedSession && ALLOWED_USERS.includes(savedSession) && usersMap[savedSession] && !usersMap[savedSession].mustChangePassword) {
                 completeLogin(savedSession);
             }
 
-            // Tự động đồng bộ dữ liệu mỗi 15 giây để các máy tính / điện thoại khác thấy số liệu mới
             setInterval(() => {
                 if (currentUser && document.visibilityState === 'visible') {
                     fetchCloudData(false);
                 }
             }, 15000);
 
-            // Đồng bộ ngay lập tức khi người dùng chuyển từ app khác quay lại tab/trình duyệt trên điện thoại hoặc PC
             document.addEventListener('visibilitychange', () => {
                 if (currentUser && document.visibilityState === 'visible') {
                     fetchCloudData(false);
