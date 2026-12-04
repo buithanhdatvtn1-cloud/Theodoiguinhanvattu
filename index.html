@@ -804,7 +804,7 @@
             SESSION: 'vnpt_vattu_session_v1'
         };
 
-        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzcSWNETo1gsxhsMDpa2YCHFp3Vo_k3weO65_-CkKwD_S_Gd0YYgpHBF0GNRRiLePwm/exec';
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwmhCMsjO3o4MgLQFobcZx1rBBMAc5tW2DbH8ofsi6N11R_QF285EScgBJW1H2s-BaT/exec';
 
         let currentUser = null;
         let pendingFirstLoginUser = null;
@@ -1156,15 +1156,18 @@
                         getRecords().forEach(lr => {
                             if (lr && lr.id) localById[lr.id] = lr;
                         });
+                        const recentLocalEdit = (Date.now() - lastLocalMutationTime) < 60000;
                         const normalizedRecords = data.records.map(r => {
                             const remotePayer = normalizePayerValue(r.payer);
-                            const fallbackLocalPayer = (r.id && localById[r.id]) ? normalizePayerValue(localById[r.id].payer) : '';
+                            const localRec = (r.id && localById[r.id]) ? localById[r.id] : null;
+                            const fallbackLocalPayer = localRec ? normalizePayerValue(localRec.payer) : '';
+                            const resolvedPayer = (recentLocalEdit && fallbackLocalPayer) ? fallbackLocalPayer : (remotePayer || fallbackLocalPayer);
                             return {
                                 ...r,
                                 date: normalizeDateISO(r.date),
                                 packages: Number(r.packages || 0),
                                 amount: Number(r.amount || 0),
-                                payer: remotePayer || fallbackLocalPayer
+                                payer: resolvedPayer
                             };
                         });
                         saveRecords(normalizedRecords, true);
