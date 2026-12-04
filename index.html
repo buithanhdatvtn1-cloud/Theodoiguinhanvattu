@@ -1270,71 +1270,116 @@
             }
         }
 
+        let isSubmittingLogin = false;
+
+        function showLoginError(msg) {
+            const errorBox = document.getElementById('login-error');
+            const errorText = document.getElementById('login-error-text');
+            if (errorText) errorText.textContent = msg;
+            if (errorBox) errorBox.classList.remove('hidden');
+        }
+
+        function hideLoginError() {
+            const errorBox = document.getElementById('login-error');
+            if (errorBox) errorBox.classList.add('hidden');
+        }
+
         function handleLoginSubmit(e) {
             if (e && typeof e.preventDefault === 'function') {
                 e.preventDefault();
             }
-            initStorage();
+            if (isSubmittingLogin) return;
+            isSubmittingLogin = true;
 
-            const userEl = document.getElementById('username');
-            const passEl = document.getElementById('password');
-            const usernameInput = (userEl ? userEl.value : '').trim().toLowerCase();
-            const passwordInput = (passEl ? passEl.value : '').trim();
-            const errorBox = document.getElementById('login-error');
-            const errorText = document.getElementById('login-error-text');
+            try {
+                try {
+                    initStorage();
+                } catch (storageErr) {
+                    console.warn('Cảnh báo khởi tạo bộ nhớ:', storageErr);
+                }
 
-            if (!usernameInput || !passwordInput) {
-                errorText.textContent = 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.';
-                errorBox.classList.remove('hidden');
-                return;
+                const userEl = document.getElementById('username');
+                const passEl = document.getElementById('password');
+                const usernameInput = (userEl ? userEl.value : '').replace(/\s+/g, '').toLowerCase();
+                const passwordInput = (passEl ? passEl.value : '').trim();
+
+                if (!usernameInput || !passwordInput) {
+                    showLoginError('Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.');
+                    return;
+                }
+
+                const usersMap = getUsersMap();
+
+                if (!ALLOWED_USERS.includes(usernameInput) || !usersMap[usernameInput]) {
+                    showLoginError(`Tài khoản "${usernameInput}" không có trong danh sách 13 tài khoản được cấp quyền.`);
+                    return;
+                }
+
+                const userObj = usersMap[usernameInput];
+                const storedPassword = String(userObj.password ?? '').trim();
+
+                if (storedPassword !== passwordInput) {
+                    showLoginError('Mật khẩu không chính xác (mật khẩu mặc định lần đầu là 123456).');
+                    return;
+                }
+
+                hideLoginError();
+
+                if (userObj.mustChangePassword || storedPassword === '123456') {
+                    pendingFirstLoginUser = usernameInput;
+                    const nameEl = document.getElementById('force-pw-username');
+                    const newPwEl = document.getElementById('new-pw-input');
+                    const confirmPwEl = document.getElementById('confirm-pw-input');
+                    const errEl = document.getElementById('force-pw-error');
+                    const modalEl = document.getElementById('force-change-pw-modal');
+
+                    if (nameEl) nameEl.textContent = usernameInput;
+                    if (newPwEl) newPwEl.value = '';
+                    if (confirmPwEl) confirmPwEl.value = '';
+                    if (errEl) errEl.classList.add('hidden');
+                    if (modalEl) {
+                        modalEl.classList.remove('hidden');
+                        modalEl.style.display = 'flex';
+                    }
+                    return;
+                }
+
+                completeLogin(usernameInput);
+            } catch (err) {
+                console.error('Lỗi đăng nhập:', err);
+                showLoginError('Lỗi xử lý đăng nhập trên trình duyệt: ' + (err && err.message ? err.message : 'Vui lòng thử lại.'));
+            } finally {
+                setTimeout(() => {
+                    isSubmittingLogin = false;
+                }, 150);
             }
-
-            const usersMap = getUsersMap();
-
-            if (!ALLOWED_USERS.includes(usernameInput) || !usersMap[usernameInput]) {
-                errorText.textContent = 'Tài khoản không tồn tại trong hệ thống VNPT.';
-                errorBox.classList.remove('hidden');
-                return;
-            }
-
-            const userObj = usersMap[usernameInput];
-            const storedPassword = String(userObj.password ?? '').trim();
-
-            if (storedPassword !== passwordInput) {
-                errorText.textContent = 'Mật khẩu không chính xác. Vui lòng kiểm tra lại.';
-                errorBox.classList.remove('hidden');
-                return;
-            }
-
-            errorBox.classList.add('hidden');
-
-            if (userObj.mustChangePassword || storedPassword === '123456') {
-                pendingFirstLoginUser = usernameInput;
-                document.getElementById('force-pw-username').textContent = usernameInput;
-                document.getElementById('new-pw-input').value = '';
-                document.getElementById('confirm-pw-input').value = '';
-                document.getElementById('force-pw-error').classList.add('hidden');
-                document.getElementById('force-change-pw-modal').classList.remove('hidden');
-                return;
-            }
-
-            completeLogin(usernameInput);
         }
 
-        document.getElementById('login-form').addEventListener('submit', handleLoginSubmit);
+        const loginFormEl = document.getElementById('login-form');
+        if (loginFormEl) {
+            loginFormEl.noValidate = true;
+            loginFormEl.addEventListener('submit', handleLoginSubmit);
+        }
 
         const loginBtnEl = document.getElementById('login-submit-btn');
         if (loginBtnEl) {
             loginBtnEl.addEventListener('click', function(e) {
-                const formEl = document.getElementById('login-form');
-                if (formEl && typeof formEl.requestSubmit === 'function') {
-                    e.preventDefault();
-                    formEl.requestSubmit();
-                } else {
-                    handleLoginSubmit(e);
-                }
+                e.preventDefault();
+                handleLoginSubmit(e);
             });
         }
+
+        ['username', 'password'].forEach(id => {
+            const inp = document.getElementById(id);
+            if (inp) {
+                inp.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleLoginSubmit(e);
+                    }
+                });
+            }
+        });
 
         document.getElementById('force-pw-form').addEventListener('submit', function(e) {
             e.preventDefault();
@@ -1367,7 +1412,7 @@
                 usersMap[pendingFirstLoginUser].mustChangePassword = false;
                 saveUsersMap(usersMap);
 
-                document.getElementById('force-change-pw-modal').classList.add('hidden');
+                const fModal = document.getElementById('force-change-pw-modal'); if (fModal) { fModal.classList.add('hidden'); fModal.style.display = ''; }
                 showToast('Đổi mật khẩu thành công! Chào mừng bạn đến với hệ thống VNPT.', 'success');
                 completeLogin(pendingFirstLoginUser);
                 pendingFirstLoginUser = null;
@@ -1378,16 +1423,25 @@
             currentUser = username;
             safeStorage.setItem(STORAGE_KEYS.SESSION, username);
 
-            document.getElementById('header-username').textContent = username;
-            document.getElementById('header-user-avatar').textContent = username.substring(0, 2).toUpperCase();
+            const hUser = document.getElementById('header-username');
+            const hAvatar = document.getElementById('header-user-avatar');
+            const lView = document.getElementById('login-view');
+            const mApp = document.getElementById('main-app');
+            const fModal = document.getElementById('force-change-pw-modal');
 
-            document.getElementById('login-view').classList.add('hidden');
-            document.getElementById('main-app').classList.remove('hidden');
+            if (hUser) hUser.textContent = username;
+            if (hAvatar) hAvatar.textContent = username.substring(0, 2).toUpperCase();
+            if (fModal) {
+                fModal.classList.add('hidden');
+                fModal.style.display = '';
+            }
+            if (lView) lView.classList.add('hidden');
+            if (mApp) mApp.classList.remove('hidden');
 
-            initDashboardControls();
-            updateDashboard();
-            renderTable();
-            fetchCloudData(false);
+            try { initDashboardControls(); } catch (e) { console.warn(e); }
+            try { updateDashboard(); } catch (e) { console.warn(e); }
+            try { renderTable(); } catch (e) { console.warn(e); }
+            try { fetchCloudData(false); } catch (e) { console.warn(e); }
         }
 
         function logout() {
@@ -1395,7 +1449,7 @@
             pendingFirstLoginUser = null;
             safeStorage.removeItem(STORAGE_KEYS.SESSION);
 
-            document.getElementById('force-change-pw-modal').classList.add('hidden');
+            const fModal = document.getElementById('force-change-pw-modal'); if (fModal) { fModal.classList.add('hidden'); fModal.style.display = ''; }
             document.getElementById('main-app').classList.add('hidden');
             document.getElementById('login-view').classList.remove('hidden');
             document.getElementById('password').value = '';
