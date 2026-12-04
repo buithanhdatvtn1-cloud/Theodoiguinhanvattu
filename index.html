@@ -792,6 +792,11 @@
             return map;
         }
 
+        function normalizePayerValue(rawVal) {
+            if (rawVal === null || rawVal === undefined) return '';
+            return String(rawVal).replace(/\s+/g, ' ').trim();
+        }
+
         function initStorage() {
             let usersMap = null;
             try {
@@ -826,7 +831,7 @@
                 records = records.map(r => ({
                     ...r,
                     date: normalizeDateISO(r.date),
-                    payer: r.payer || 'Đầu gửi trả'
+                    payer: normalizePayerValue(r.payer)
                 }));
                 localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
             }
@@ -1052,16 +1057,24 @@
         function getRecords() {
             try {
                 const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.RECORDS) || '[]');
-                return Array.isArray(parsed) ? parsed : [];
+                if (!Array.isArray(parsed)) return [];
+                return parsed.map(item => ({
+                    ...item,
+                    payer: normalizePayerValue(item.payer)
+                }));
             } catch (_) {
                 return [];
             }
         }
 
         function saveRecords(list, skipSync = false) {
-            localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(list));
+            const sanitizedList = (Array.isArray(list) ? list : []).map(item => ({
+                ...item,
+                payer: normalizePayerValue(item.payer)
+            }));
+            localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(sanitizedList));
             if (!skipSync) {
-                pushCloudData('syncRecords', { records: list });
+                pushCloudData('syncRecords', { records: sanitizedList });
             }
         }
 
@@ -1104,13 +1117,21 @@
                 const data = await res.json();
                 if (data && data.status === 'ok') {
                     if (Array.isArray(data.records) && data.records.length > 0) {
-                        const normalizedRecords = data.records.map(r => ({
-                            ...r,
-                            date: normalizeDateISO(r.date),
-                            packages: Number(r.packages || 0),
-                            amount: Number(r.amount || 0),
-                            payer: r.payer || ''
-                        }));
+                        const localById = {};
+                        getRecords().forEach(lr => {
+                            if (lr && lr.id) localById[lr.id] = lr;
+                        });
+                        const normalizedRecords = data.records.map(r => {
+                            const remotePayer = normalizePayerValue(r.payer);
+                            const fallbackLocalPayer = (r.id && localById[r.id]) ? normalizePayerValue(localById[r.id].payer) : '';
+                            return {
+                                ...r,
+                                date: normalizeDateISO(r.date),
+                                packages: Number(r.packages || 0),
+                                amount: Number(r.amount || 0),
+                                payer: remotePayer || fallbackLocalPayer
+                            };
+                        });
                         saveRecords(normalizedRecords, true);
                     } else if (Array.isArray(data.records) && data.records.length === 0) {
                         const localRecords = getRecords();
@@ -1558,7 +1579,7 @@
 
             const payerMap = {};
             filteredRecords.forEach(r => {
-                const payerName = (r.payer && String(r.payer).trim()) ? String(r.payer).trim() : 'Chưa xác định';
+                const payerName = normalizePayerValue(r.payer) || 'Chưa xác định';
                 if (!payerMap[payerName]) {
                     payerMap[payerName] = {
                         name: payerName,
@@ -1768,7 +1789,8 @@
                 totalPackages += Number(r.packages || 0);
                 totalAmount += Number(r.amount || 0);
                 const badgeColor = STATION_COLORS[r.station] || '#005AAB';
-                const payerText = r.payer ? escapeHTML(r.payer) : '<span class="text-slate-400 italic">Chưa nhập</span>';
+                const cleanPayer = normalizePayerValue(r.payer);
+                const payerText = cleanPayer ? escapeHTML(cleanPayer) : '<span class="text-slate-400 italic">Chưa nhập</span>';
 
                 return `
                     <tr class="hover:bg-[#F0F7FF]/70 transition">
@@ -1854,7 +1876,7 @@
             const datalist = document.getElementById('payer-suggestions');
             if (!datalist) return;
             const defaults = ['Đầu gửi trả', 'Đầu nhận trả', 'Tổ kỹ thuật', 'Trạm Hà Nam', 'Trạm Ninh Bình', 'Trạm Thanh Hóa', 'Trạm Hà Tĩnh', 'Trạm Kỳ Nam'];
-            const existingPayers = getRecords().map(r => (r.payer || '').trim()).filter(Boolean);
+            const existingPayers = getRecords().map(r => normalizePayerValue(r.payer)).filter(Boolean);
             const uniqueList = Array.from(new Set([...defaults, ...existingPayers]));
             datalist.innerHTML = uniqueList.map(p => `<option value="${escapeHTML(p)}">`).join('');
         }
@@ -1878,7 +1900,7 @@
                 document.getElementById('field-content').value = record.content;
                 document.getElementById('field-packages').value = record.packages;
                 document.getElementById('field-amount').value = record.amount;
-                document.getElementById('field-payer').value = record.payer || '';
+                document.getElementById('field-payer').value = normalizePayerValue(record.payer);
                 document.getElementById('field-voucher').value = record.voucher;
                 document.getElementById('field-note').value = record.note || '';
             } else {
@@ -1901,6 +1923,14 @@
             const id = document.getElementById('record-id').value;
             const records = getRecords();
 
+            const payerInputEl = document.getElementById('field-payer');
+            const payerValue = normalizePayerValue(payerInputEl ? payerInputEl.value : '');
+            if (!payerValue) {
+                showToast('Vui lòng nhập tên Người trả tiền trước khi lưu!', 'error');
+                if (payerInputEl) payerInputEl.focus();
+                return;
+            }
+
             const payload = {
                 station: document.getElementById('field-station').value,
                 date: document.getElementById('field-date').value,
@@ -1909,7 +1939,7 @@
                 content: document.getElementById('field-content').value.trim(),
                 packages: parseInt(document.getElementById('field-packages').value, 10) || 1,
                 amount: parseInt(document.getElementById('field-amount').value, 10) || 0,
-                payer: document.getElementById('field-payer').value.trim(),
+                payer: payerValue,
                 voucher: document.getElementById('field-voucher').value.trim(),
                 note: document.getElementById('field-note').value.trim()
             };
@@ -1917,13 +1947,14 @@
             if (id) {
                 const idx = records.findIndex(r => r.id === id);
                 if (idx !== -1) {
-                    records[idx] = { ...records[idx], ...payload };
-                    showToast('Đã cập nhật & đồng bộ phiếu vật tư lên hệ thống!', 'success');
+                    records[idx] = { ...records[idx], ...payload, payer: payerValue };
+                    showToast(`Đã cập nhật người trả tiền "${payerValue}" & đồng bộ phiếu!`, 'success');
                 }
             } else {
                 const newRecord = {
                     id: 'REC-' + Date.now(),
                     ...payload,
+                    payer: payerValue,
                     createdBy: currentUser || 'system'
                 };
                 records.unshift(newRecord);
@@ -1992,7 +2023,7 @@
                     `"${String(r.content || '').replace(/"/g, '""')}"`,
                     r.packages,
                     r.amount,
-                    `"${String(r.payer || '').replace(/"/g, '""')}"`,
+                    `"${normalizePayerValue(r.payer).replace(/"/g, '""')}"`,
                     `"${String(r.voucher || '').replace(/"/g, '""')}"`,
                     `"${String(r.note || '').replace(/"/g, '""')}"`
                 ];
