@@ -804,7 +804,7 @@
             SESSION: 'vnpt_vattu_session_v1'
         };
 
-        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwmhCMsjO3o4MgLQFobcZx1rBBMAc5tW2DbH8ofsi6N11R_QF285EScgBJW1H2s-BaT/exec';
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxCsQy5rEscwVBLGldNApK0xOSQkddT4MOnM5zlYKyeoazxScIAlvchuUp8F9XSJpfI/exec';
 
         let currentUser = null;
         let pendingFirstLoginUser = null;
@@ -2157,7 +2157,8 @@
                 csvRows.push(row.join(','));
             });
 
-            const csvString = '\uFEFF' + csvRows.join('\n');
+            const csvString = '﻿' + csvRows.join('
+');
             const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
