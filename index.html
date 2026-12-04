@@ -81,12 +81,10 @@
             <!-- Header Logo VNPT -->
             <div class="pt-8 pb-6 px-8 text-center bg-white border-b border-slate-100">
                 <div class="inline-flex flex-col items-center justify-center mb-3">
-                    <!-- SVG Logo VNPT chuẩn xác theo ảnh đính kèm -->
+                    <!-- SVG Logo VNPT -->
                     <svg class="w-24 h-24" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <!-- Quả cầu VNPT -->
                         <path d="M134.5 34.5C128.2 31.8 119.5 34.2 110.2 40.2C102.8 37.8 94.6 36.8 86 37.6C54.5 40.5 31.5 68.5 34.4 100C35.2 108.5 37.8 116.4 41.8 123.3C36.8 112.5 36.2 98.2 41.2 84.5C47.5 67.2 61.5 57.5 71.2 61.2C81.2 65 81.5 83.2 70.5 104.5C59.2 126.2 47.5 144.8 53.5 154.5C59.5 164.2 81.5 158.5 106.5 140.5C131.5 122.5 151.2 96.5 156.5 72.5C161.2 51.2 153.2 38.2 141.5 35.5C139.2 35 136.8 34.8 134.5 34.5ZM116.5 43.2C125.8 37.5 134.8 36.2 139.5 40.2C142.8 43 143.5 48.2 142.2 54.5C135.2 49.5 126.5 45.6 116.5 43.2Z" fill="#005AAB"/>
                         <path d="M148.5 88.5C143.2 106.2 131.5 124.2 114.5 138.2C102.5 148.1 90.2 155.2 79.5 159.5C86.2 161.2 93.4 161.8 100.8 161.1C132.3 158.2 155.3 130.2 152.4 98.7C151.9 95.2 150.5 91.8 148.5 88.5Z" fill="#005AAB"/>
-                        <!-- Chữ VNPT -->
                         <text x="100" y="190" text-anchor="middle" fill="#005AAB" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="30" letter-spacing="8">VNPT</text>
                     </svg>
                 </div>
@@ -131,7 +129,7 @@
                     <i class="fa-solid fa-arrow-right"></i>
                 </button>
 
-                <!-- Gợi ý danh sách tài khoản nhanh cho người quản trị dễ kiểm thử -->
+                <!-- Gợi ý danh sách tài khoản nhanh -->
                 <div class="pt-3 border-t border-slate-100">
                     <details class="text-xs text-slate-500">
                         <summary class="cursor-pointer font-medium text-[#005AAB] hover:underline select-none">Danh sách tài khoản được cấp quyền (13 user)</summary>
@@ -223,9 +221,13 @@
                         </svg>
                     </div>
                     <div class="min-w-0">
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
                             <span class="hidden md:inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-[#E6F0FA] text-[#005AAB] rounded-md">Logistics & Vật tư</span>
-                            <span class="text-[11px] text-slate-400 hidden sm:inline" id="current-date-display"></span>
+                            <span id="cloud-sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 rounded-md">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <span id="cloud-sync-text">Đã đồng bộ Cloud</span>
+                            </span>
+                            <span class="text-[11px] text-slate-400 hidden lg:inline" id="current-date-display"></span>
                         </div>
                         <h1 class="text-sm sm:text-lg lg:text-xl font-extrabold text-[#005AAB] tracking-tight truncate">
                             HỆ THỐNG QUẢN LÝ CÔNG TÁC GỬI / NHẬN VẬT TƯ - VNPT
@@ -249,7 +251,7 @@
 
                     <button onclick="fetchCloudData(true)" title="Làm mới & đồng bộ dữ liệu từ Google Sheet" class="px-3 py-2 rounded-xl border border-[#005AAB]/30 bg-[#E6F0FA]/70 hover:bg-[#E6F0FA] text-[#005AAB] text-xs font-semibold flex items-center gap-1.5 transition">
                         <i id="sync-icon" class="fa-solid fa-rotate"></i>
-                        <span class="hidden md:inline">Đồng bộ</span>
+                        <span class="hidden md:inline">Đồng bộ ngay</span>
                     </button>
 
                     <button onclick="openChangePasswordModal()" title="Đổi mật khẩu" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
@@ -281,7 +283,7 @@
                             </div>
                             <h2 class="text-base sm:text-lg font-bold text-slate-800">Dashboard Thống kê Chi phí Vận chuyển & Vật tư</h2>
                         </div>
-                        <p class="text-xs text-slate-500 mt-1">Theo dõi biến động chi phí gửi/nhận vật tư theo chu kỳ thời gian và từng Tổ/Trạm</p>
+                        <p class="text-xs text-slate-500 mt-1">Theo dõi biến động chi phí gửi/nhận vật tư theo chu kỳ thời gian, Tổ/Trạm và Người trả tiền (Đồng bộ đa thiết bị)</p>
                     </div>
 
                     <!-- Bộ lọc Ngày / Tuần / Tháng / Năm -->
@@ -387,10 +389,32 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Tổng hợp Số tiền từng Người trả tiền / Người gửi-nhận trong kỳ -->
+                <div class="bg-slate-50/80 rounded-2xl border border-slate-200/80 p-4 sm:p-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5">
+                        <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                                <i class="fa-solid fa-wallet text-xs"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-800">Tổng hợp Số tiền Gửi / Nhận theo Người trả tiền</h3>
+                                <p class="text-[11px] text-slate-500">Thống kê chi tiết tổng chi phí cước vận chuyển từng người trả tiền / đầu mối gửi-nhận trong kỳ đang chọn</p>
+                            </div>
+                        </div>
+                        <span id="payer-summary-count" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 self-start sm:self-auto">
+                            0 đầu mối
+                        </span>
+                    </div>
+
+                    <div id="payer-summary-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                        <!-- Render động bằng JS -->
+                    </div>
+                </div>
             </section>
 
             <!-- =============================================================== -->
-            <!-- PHẦN 2: QUẢN LÝ DANH SÁCH GỬI / NHẬN VẬT TƯ (9 CỘT CHUẨN MẪU)   -->
+            <!-- PHẦN 2: QUẢN LÝ DANH SÁCH GỬI / NHẬN VẬT TƯ (10 CỘT ĐẦY ĐỦ)    -->
             <!-- =============================================================== -->
             <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
                 <!-- Toolbar & Action Buttons -->
@@ -403,7 +427,7 @@
                                 </div>
                                 <h2 class="text-base sm:text-lg font-bold text-slate-800">Sổ Theo dõi Công tác Gửi / Nhận Vật tư</h2>
                             </div>
-                            <p class="text-xs text-slate-500 mt-1">Quản lý chi tiết chứng từ, phiếu nhập/xuất, số kiện và cước phí vận chuyển của 6 Tổ/Trạm</p>
+                            <p class="text-xs text-slate-500 mt-1">Quản lý chi tiết chứng từ, phiếu nhập/xuất, số kiện, cước phí và người trả tiền của 6 Tổ/Trạm</p>
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2.5">
@@ -425,7 +449,7 @@
                             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
                                 <i class="fa-solid fa-magnifying-glass text-xs"></i>
                             </span>
-                            <input type="text" id="filter-search" oninput="renderTable()" placeholder="Tìm vật tư, người gửi/nhận, số phiếu..."
+                            <input type="text" id="filter-search" oninput="renderTable()" placeholder="Tìm vật tư, người gửi/nhận, người trả tiền, số phiếu..."
                                 class="w-full pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB] focus:bg-white">
                         </div>
 
@@ -467,9 +491,9 @@
                     </div>
                 </div>
 
-                <!-- Bảng Dữ Liệu 9 Cột Chính Xác Theo Ảnh Mẫu -->
+                <!-- Bảng Dữ Liệu -->
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse min-w-[1150px]">
+                    <table class="w-full text-left border-collapse min-w-[1280px]">
                         <thead>
                             <tr class="bg-[#005AAB] text-white text-[11px] font-bold uppercase tracking-wider">
                                 <th class="py-3.5 px-3.5 border-r border-white/15 whitespace-nowrap">TỔ/TRẠM</th>
@@ -479,6 +503,7 @@
                                 <th class="py-3.5 px-3.5 border-r border-white/15">NỘI DUNG (vật tư gì)</th>
                                 <th class="py-3.5 px-3 border-r border-white/15 text-center whitespace-nowrap">SỐ KIỆN</th>
                                 <th class="py-3.5 px-3.5 border-r border-white/15 text-right whitespace-nowrap">SỐ TIỀN</th>
+                                <th class="py-3.5 px-3.5 border-r border-white/15 whitespace-nowrap">NGƯỜI TRẢ TIỀN</th>
                                 <th class="py-3.5 px-3.5 border-r border-white/15 whitespace-nowrap">SỐ PHIẾU NHẬP/ PHIẾU XUẤT</th>
                                 <th class="py-3.5 px-3.5 border-r border-white/15">GHI CHÚ</th>
                                 <th class="py-3.5 px-3 text-center whitespace-nowrap w-24">THAO TÁC</th>
@@ -576,7 +601,7 @@
                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB] focus:bg-white">
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <!-- 6. SỐ KIỆN -->
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">6. SỐ KIỆN <span class="text-red-500">*</span></label>
@@ -590,18 +615,37 @@
                         <input type="number" id="field-amount" required min="0" step="1000" placeholder="VD: 450000"
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-[#005AAB] focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB] focus:bg-white">
                     </div>
+                </div>
 
-                    <!-- 8. SỐ PHIẾU NHẬP/ PHIẾU XUẤT -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- 8. NGƯỜI TRẢ TIỀN -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">8. SỐ PHIẾU NHẬP/ XUẤT <span class="text-red-500">*</span></label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">8. NGƯỜI TRẢ TIỀN <span class="text-red-500">*</span></label>
+                        <input type="text" id="field-payer" list="payer-suggestions" required placeholder="VD: Nguyễn Văn Hùng / Đầu nhận trả..."
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium text-emerald-800 focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB] focus:bg-white">
+                        <datalist id="payer-suggestions">
+                            <option value="Đầu gửi trả">
+                            <option value="Đầu nhận trả">
+                            <option value="Tổ kỹ thuật">
+                            <option value="Trạm Hà Nam">
+                            <option value="Trạm Ninh Bình">
+                            <option value="Trạm Thanh Hóa">
+                            <option value="Trạm Hà Tĩnh">
+                            <option value="Trạm Kỳ Nam">
+                        </datalist>
+                    </div>
+
+                    <!-- 9. SỐ PHIẾU NHẬP/ PHIẾU XUẤT -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">9. SỐ PHIẾU NHẬP/ XUẤT <span class="text-red-500">*</span></label>
                         <input type="text" id="field-voucher" required placeholder="VD: PX-2026/089"
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB] focus:bg-white">
                     </div>
                 </div>
 
-                <!-- 9. GHI CHÚ -->
+                <!-- 10. GHI CHÚ -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">9. GHI CHÚ</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">10. GHI CHÚ</label>
                     <textarea id="field-note" rows="2" placeholder="Nhập ghi chú vận chuyển, nhà xe, tình trạng niêm phong..."
                         class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB] focus:bg-white"></textarea>
                 </div>
@@ -610,9 +654,9 @@
                     <button type="button" onclick="closeRecordModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition">
                         Hủy bỏ
                     </button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl vnpt-gradient text-white hover:opacity-95 text-xs font-semibold shadow-md shadow-[#005AAB]/20 flex items-center gap-1.5 transition">
+                    <button type="submit" id="save-record-btn" class="px-5 py-2.5 rounded-xl vnpt-gradient text-white hover:opacity-95 text-xs font-semibold shadow-md shadow-[#005AAB]/20 flex items-center gap-1.5 transition">
                         <i class="fa-solid fa-floppy-disk"></i>
-                        <span>Lưu thông tin phiếu</span>
+                        <span>Lưu & Đồng bộ phiếu</span>
                     </button>
                 </div>
             </form>
@@ -671,7 +715,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 3: XÁC NHẬN XÓA BẢN GHI (THAY THẾ CONFIRM() CỦA TRÌNH DUYỆT)    -->
+    <!-- MODAL 3: XÁC NHẬN XÓA BẢN GHI                                         -->
     <!-- ===================================================================== -->
     <div id="delete-confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full p-6 text-center animate-fade-in">
@@ -735,10 +779,9 @@
         let recordIdToDelete = null;
 
         // =========================================================================
-        // 2. KHỞI TẠO DỮ LIỆU LOCALSTORAGE (TÀI KHOẢN & 15 BẢN GHI MẪU 2026)
+        // 2. KHỞI TẠO DỮ LIỆU LOCALSTORAGE (TÀI KHOẢN & DỮ LIỆU MẪU 2026)
         // =========================================================================
         function initStorage() {
-            // Khởi tạo tài khoản
             let usersMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || 'null');
             if (!usersMap) {
                 usersMap = {};
@@ -751,10 +794,13 @@
                 localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(usersMap));
             }
 
-            // Khởi tạo dữ liệu mẫu thực tế năm 2026 (tập trung quanh tháng 11 & tháng 12/2026)
             let records = JSON.parse(localStorage.getItem(STORAGE_KEYS.RECORDS) || 'null');
             if (Array.isArray(records) && records.length > 0) {
-                records = records.map(r => ({ ...r, date: normalizeDateISO(r.date) }));
+                records = records.map(r => ({
+                    ...r,
+                    date: normalizeDateISO(r.date),
+                    payer: r.payer || 'Đầu gửi trả'
+                }));
                 localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
             }
             if (!records || records.length === 0) {
@@ -768,6 +814,7 @@
                         content: 'Modem ONT WiFi 6 Dual-band (50 bộ), Dây thuê bao quang 2FO',
                         packages: 4,
                         amount: 450000,
+                        payer: 'Phạm Minh Tuấn',
                         voucher: 'PX-2026/1201',
                         note: 'Gửi xe tải tuyến Hà Nội - Phủ Lý (Đã kiểm đủ niêm phong)',
                         createdBy: 'nhmai'
@@ -781,6 +828,7 @@
                         content: 'Thiết bị chuyển mạch Switch Layer 2 Cisco, Module quang SFP 10G',
                         packages: 2,
                         amount: 380000,
+                        payer: 'Vũ Hoàng Nam',
                         voucher: 'PX-2026/1202',
                         note: 'Hàng dễ vỡ, giao trực tiếp cho kỹ thuật trưởng trạm',
                         createdBy: 'pxan'
@@ -794,6 +842,7 @@
                         content: 'Cáp quang treo 24FO (2 cuộn 2000m), Măng xông quang 24FO',
                         packages: 6,
                         amount: 1250000,
+                        payer: 'Lê Văn Cường',
                         voucher: 'PX-2026/1198',
                         note: 'Xe tải chuyên dụng VNPT vận chuyển',
                         createdBy: 'nguyenvancuong1'
@@ -807,6 +856,7 @@
                         content: 'Card thu phát RRU 4G/5G Nokia, Cáp nhảy Feeder 1/2 inch',
                         packages: 3,
                         amount: 620000,
+                        payer: 'Nguyễn Đình Nguyên',
                         voucher: 'PN-2026/0845',
                         note: 'Thu hồi thiết bị về Tổ kỹ thuật bảo dưỡng định kỳ',
                         createdBy: 'ndnguyen'
@@ -820,6 +870,7 @@
                         content: 'Bộ chia quang Splitter 1:16, Hộp phối quang ODF 24FO ngoài trời',
                         packages: 5,
                         amount: 540000,
+                        payer: 'Phan Văn Sáng',
                         voucher: 'PX-2026/1189',
                         note: 'Nhà xe Văn Minh giao tại bến xe Hà Tĩnh',
                         createdBy: 'phanthihoa1'
@@ -833,6 +884,7 @@
                         content: 'Ắc quy viễn thông Vision 12V-150Ah (4 bình), Bộ chỉnh lưu nguồn',
                         packages: 5,
                         amount: 890000,
+                        payer: 'Bùi Tiến Đạt',
                         voucher: 'PX-2026/1180',
                         note: 'Ứng cứu nguồn dự phòng trạm BTS Kỳ Nam',
                         createdBy: 'btdat'
@@ -846,6 +898,7 @@
                         content: 'Thiết bị đầu cuối GPON lỗi bảo hành (35 chiếc)',
                         packages: 2,
                         amount: 320000,
+                        payer: 'Trịnh Văn Long',
                         voucher: 'PN-2026/0830',
                         note: 'Gửi trả bảo hành đợt 4/2026',
                         createdBy: 'chiennv3'
@@ -859,6 +912,7 @@
                         content: 'Kẹp cáp, Đai inox, Móc treo cáp quang, Ống gen co nhiệt',
                         packages: 8,
                         amount: 410000,
+                        payer: 'Đỗ Quang Khải',
                         voucher: 'PX-2026/1164',
                         note: 'Phục vụ ngầm hóa chỉnh trang tuyến cáp KCN Đồng Văn',
                         createdBy: 'htngoc'
@@ -872,6 +926,7 @@
                         content: 'Bộ phát WiFi Mesh 6 (40 bộ), Đầu nối quang Fast Connector',
                         packages: 4,
                         amount: 360000,
+                        payer: 'Phạm Quốc Việt',
                         voucher: 'PX-2026/1142',
                         note: 'Bổ sung vật tư phát triển thuê bao mới tháng 11',
                         createdBy: 'nguyenthithuthuy'
@@ -885,6 +940,7 @@
                         content: 'Máy hàn cáp quang Fujikura 90S+, Máy đo OTDR Yokogawa',
                         packages: 2,
                         amount: 500000,
+                        payer: 'Trần Hữu Thành',
                         voucher: 'PX-2026/1120',
                         note: 'Chuyển phát nhanh Viettel Post có bảo hiểm thiết bị',
                         createdBy: 'phanthanhha1'
@@ -898,6 +954,7 @@
                         content: 'Cáp quang luồn cống 48FO (1500m), Băng báo hiệu cáp ngầm',
                         packages: 4,
                         amount: 1150000,
+                        payer: 'Lê Minh Đức',
                         voucher: 'PX-2026/1045',
                         note: 'Vận chuyển xe cẩu tự hành vào tận kho Kỳ Anh',
                         createdBy: 'ngannt'
@@ -911,6 +968,7 @@
                         content: 'Tủ nguồn DC 48V, Dây tiếp địa đồng trần M50, Cọc tiếp địa',
                         packages: 6,
                         amount: 780000,
+                        payer: 'Bùi Tiến Đạt',
                         voucher: 'PX-2026/0960',
                         note: 'Gia cố chống sét trước mùa mưa bão',
                         createdBy: 'kt.daivinh'
@@ -924,6 +982,7 @@
                         content: 'Thiết bị OLT Huawei MA5800-X7, Card GPON 16 port',
                         packages: 3,
                         amount: 950000,
+                        payer: 'Mai Văn Sơn',
                         voucher: 'PX-2026/0812',
                         note: 'Nâng cấp dung lượng hạ tầng KKT Nghi Sơn',
                         createdBy: 'ththanh'
@@ -937,6 +996,7 @@
                         content: 'Camera IP VNPT Home (60 chiếc), Thẻ nhớ chuyên dụng 64GB',
                         packages: 3,
                         amount: 290000,
+                        payer: 'Ngô Văn Thắng',
                         voucher: 'PX-2026/0705',
                         note: 'Gửi xe khách tuyến cố định',
                         createdBy: 'nhmai'
@@ -972,16 +1032,39 @@
         // ĐỒNG BỘ DỮ LIỆU ĐA THIẾT BỊ QUA GOOGLE APPS SCRIPT & GOOGLE SHEETS
         // =========================================================================
         let lastLocalMutationTime = 0;
+        let isFetchingCloud = false;
+
+        function setSyncStatusBadge(state, text) {
+            const badge = document.getElementById('cloud-sync-badge');
+            const label = document.getElementById('cloud-sync-text');
+            if (!badge || !label) return;
+            label.textContent = text;
+            badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold rounded-md border ';
+            if (state === 'syncing') {
+                badge.className += 'bg-blue-50 text-[#005AAB] border-blue-200';
+            } else if (state === 'error') {
+                badge.className += 'bg-amber-50 text-amber-700 border-amber-200';
+            } else {
+                badge.className += 'bg-emerald-50 text-emerald-700 border-emerald-200/80';
+            }
+        }
 
         async function fetchCloudData(showNotify = false) {
-            if (!APPS_SCRIPT_URL) return;
-            if (!showNotify && Date.now() - lastLocalMutationTime < 6000) return;
+            if (!APPS_SCRIPT_URL || isFetchingCloud) return;
+            if (!showNotify && Date.now() - lastLocalMutationTime < 5000) return;
 
+            isFetchingCloud = true;
             const syncIcon = document.getElementById('sync-icon');
             if (syncIcon) syncIcon.classList.add('fa-spin');
+            setSyncStatusBadge('syncing', 'Đang đồng bộ...');
 
             try {
-                const res = await fetch(APPS_SCRIPT_URL, { method: 'GET' });
+                // Thêm timestamp chống cache trình duyệt trên điện thoại / máy tính
+                const urlWithNoCache = `${APPS_SCRIPT_URL}?t=${Date.now()}`;
+                const res = await fetch(urlWithNoCache, {
+                    method: 'GET',
+                    cache: 'no-store'
+                });
                 const data = await res.json();
                 if (data.status === 'ok') {
                     if (Array.isArray(data.records) && data.records.length > 0) {
@@ -989,14 +1072,14 @@
                             ...r,
                             date: normalizeDateISO(r.date),
                             packages: Number(r.packages || 0),
-                            amount: Number(r.amount || 0)
+                            amount: Number(r.amount || 0),
+                            payer: r.payer || ''
                         }));
                         saveRecords(normalizedRecords, true);
                     } else if (Array.isArray(data.records) && data.records.length === 0) {
-                        // Nếu Google Sheet chưa có dữ liệu, đẩy dữ liệu mẫu ban đầu lên Cloud
                         const localRecords = getRecords();
                         if (localRecords.length > 0) {
-                            pushCloudData('syncRecords', { records: localRecords });
+                            await pushCloudData('syncRecords', { records: localRecords });
                         }
                     }
 
@@ -1007,7 +1090,7 @@
                     } else {
                         const localUsers = getUsersMap();
                         if (Object.keys(localUsers).length > 0) {
-                            pushCloudData('syncUsers', { usersMap: localUsers });
+                            await pushCloudData('syncUsers', { usersMap: localUsers });
                         }
                     }
 
@@ -1015,16 +1098,20 @@
                         renderTable();
                         updateDashboard();
                     }
+                    const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    setSyncStatusBadge('ok', `Đã đồng bộ (${nowTime})`);
                     if (showNotify) {
-                        showToast('Đã đồng bộ dữ liệu mới nhất từ Google Sheet!', 'success');
+                        showToast('Đã đồng bộ dữ liệu mới nhất cho tất cả thiết bị!', 'success');
                     }
                 }
             } catch (err) {
                 console.warn('Không tải được dữ liệu từ Cloud, dùng dữ liệu cache:', err);
+                setSyncStatusBadge('error', 'Chế độ ngoại tuyến');
                 if (showNotify) {
                     showToast('Không thể kết nối máy chủ đồng bộ, đang hiển thị dữ liệu cục bộ.', 'error');
                 }
             } finally {
+                isFetchingCloud = false;
                 if (syncIcon) syncIcon.classList.remove('fa-spin');
             }
         }
@@ -1032,6 +1119,7 @@
         async function pushCloudData(action, payloadObj) {
             if (!APPS_SCRIPT_URL) return;
             lastLocalMutationTime = Date.now();
+            setSyncStatusBadge('syncing', 'Đang lưu lên Cloud...');
             try {
                 await fetch(APPS_SCRIPT_URL, {
                     method: 'POST',
@@ -1039,8 +1127,11 @@
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({ action, ...payloadObj })
                 });
+                const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                setSyncStatusBadge('ok', `Đã đồng bộ (${nowTime})`);
             } catch (err) {
                 console.warn('Lỗi đồng bộ lên Google Sheet:', err);
+                setSyncStatusBadge('error', 'Chờ đồng bộ lại');
             }
         }
 
@@ -1101,7 +1192,6 @@
 
             errorBox.classList.add('hidden');
 
-            // Kiểm tra điều kiện bắt buộc đổi mật khẩu lần đầu (hoặc mật khẩu vẫn là 123456)
             if (userObj.mustChangePassword || userObj.password === '123456') {
                 pendingFirstLoginUser = usernameInput;
                 document.getElementById('force-pw-username').textContent = usernameInput;
@@ -1112,11 +1202,9 @@
                 return;
             }
 
-            // Đăng nhập thành công
             completeLogin(usernameInput);
         });
 
-        // Xử lý Form bắt buộc đổi mật khẩu lần đầu
         document.getElementById('force-pw-form').addEventListener('submit', function(e) {
             e.preventDefault();
             const newPw = document.getElementById('new-pw-input').value;
@@ -1142,7 +1230,6 @@
                 return;
             }
 
-            // Lưu mật khẩu mới vào LocalStorage
             const usersMap = getUsersMap();
             if (pendingFirstLoginUser && usersMap[pendingFirstLoginUser]) {
                 usersMap[pendingFirstLoginUser].password = newPw;
@@ -1160,18 +1247,17 @@
             currentUser = username;
             localStorage.setItem(STORAGE_KEYS.SESSION, username);
 
-            // Cập nhật giao diện Header
             document.getElementById('header-username').textContent = username;
             document.getElementById('header-user-avatar').textContent = username.substring(0, 2).toUpperCase();
 
-            // Chuyển màn hình
             document.getElementById('login-view').classList.add('hidden');
             document.getElementById('main-app').classList.remove('hidden');
 
-            // Khởi tạo Dashboard & Bảng
             initDashboardControls();
             updateDashboard();
             renderTable();
+            // Tải ngay dữ liệu mới nhất từ Google Sheet khi vào màn hình chính
+            fetchCloudData(false);
         }
 
         function logout() {
@@ -1186,7 +1272,6 @@
             document.getElementById('login-error').classList.add('hidden');
         }
 
-        // Đổi mật khẩu chủ động từ Header
         function openChangePasswordModal() {
             document.getElementById('old-pw-input').value = '';
             document.getElementById('user-new-pw-input').value = '';
@@ -1252,7 +1337,6 @@
         function setDashboardPeriod(period) {
             currentPeriod = period;
 
-            // Update active button style
             document.querySelectorAll('.period-btn').forEach(btn => {
                 btn.classList.remove('bg-white', 'text-[#005AAB]', 'shadow-xs');
                 btn.classList.add('text-slate-600', 'hover:text-slate-900');
@@ -1263,9 +1347,10 @@
                 activeBtn.classList.add('bg-white', 'text-[#005AAB]', 'shadow-xs');
             }
 
-            // Render input chọn thời gian tương ứng
             const container = document.getElementById('dashboard-picker-container');
-            const todayStr = '2026-12-04'; // Ngày hiện tại của hệ thống
+            const now = new Date();
+            const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const currentMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
             if (period === 'day') {
                 container.innerHTML = `
@@ -1279,7 +1364,7 @@
                 `;
             } else if (period === 'month') {
                 container.innerHTML = `
-                    <input type="month" id="dash-month-val" value="2026-12" onchange="updateDashboard()"
+                    <input type="month" id="dash-month-val" value="${currentMonthStr}" onchange="updateDashboard()"
                         class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#005AAB]">
                 `;
             } else if (period === 'year') {
@@ -1295,7 +1380,6 @@
             updateDashboard();
         }
 
-        // Helper: Lấy danh sách ngày (YYYY-MM-DD) trong một tuần ISO (YYYY-Www)
         function getDatesOfISOWeek(weekStr) {
             if (!weekStr || !weekStr.includes('-W')) return [];
             const [yearStr, wStr] = weekStr.split('-W');
@@ -1334,7 +1418,6 @@
                 periodLabel = `Ngày ${formatDateVN(selectedDate)}`;
                 chartTitle = `Chi phí theo từng Tổ/Trạm trong ngày ${formatDateVN(selectedDate)}`;
 
-                // Biểu đồ theo 6 Tổ/Trạm trong ngày
                 timeLabels = STATIONS;
                 timeData = STATIONS.map(st =>
                     filteredRecords.filter(r => r.station === st).reduce((sum, r) => sum + Number(r.amount || 0), 0)
@@ -1357,7 +1440,7 @@
                 );
 
             } else if (currentPeriod === 'month') {
-                const selectedMonth = document.getElementById('dash-month-val')?.value || '2026-12'; // YYYY-MM
+                const selectedMonth = document.getElementById('dash-month-val')?.value || '2026-12';
                 filteredRecords = allRecords.filter(r => r.date && r.date.startsWith(selectedMonth));
                 const [y, m] = selectedMonth.split('-');
                 periodLabel = `Tháng ${m}/${y}`;
@@ -1423,12 +1506,76 @@
             document.getElementById('kpi-top-station-cost').textContent = topStationCost > 0 ? formatCurrency(topStationCost) : '0 ₫';
             document.getElementById('time-chart-title').textContent = chartTitle;
 
-            // Vẽ lại 2 biểu đồ
+            // Vẽ lại 2 biểu đồ & Tổng hợp người trả tiền
             renderCharts(timeLabels, timeData, stationTotals);
+            renderPayerSummary(filteredRecords, totalCost);
+        }
+
+        function renderPayerSummary(filteredRecords, totalCost) {
+            const container = document.getElementById('payer-summary-container');
+            const countBadge = document.getElementById('payer-summary-count');
+            if (!container || !countBadge) return;
+
+            const payerMap = {};
+            filteredRecords.forEach(r => {
+                const payerName = (r.payer && String(r.payer).trim()) ? String(r.payer).trim() : 'Chưa xác định';
+                if (!payerMap[payerName]) {
+                    payerMap[payerName] = {
+                        name: payerName,
+                        totalAmount: 0,
+                        tripCount: 0,
+                        packageCount: 0
+                    };
+                }
+                payerMap[payerName].totalAmount += Number(r.amount || 0);
+                payerMap[payerName].tripCount += 1;
+                payerMap[payerName].packageCount += Number(r.packages || 0);
+            });
+
+            const sortedPayers = Object.values(payerMap).sort((a, b) => b.totalAmount - a.totalAmount);
+            countBadge.textContent = `${sortedPayers.length} đầu mối thanh toán`;
+
+            if (sortedPayers.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full py-6 text-center text-xs text-slate-400 bg-white rounded-xl border border-dashed border-slate-200">
+                        Chưa có dữ liệu chi phí theo người trả tiền trong kỳ này.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = sortedPayers.map(p => {
+                const pct = totalCost > 0 ? ((p.totalAmount / totalCost) * 100).toFixed(1) : 0;
+                const initials = p.name.split(' ').slice(-2).map(w => w[0] || '').join('').toUpperCase().slice(0, 2) || 'NT';
+                return `
+                    <div class="bg-white rounded-xl border border-slate-200/90 p-3.5 hover:border-[#005AAB]/40 hover:shadow-xs transition flex flex-col justify-between gap-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-8 h-8 rounded-lg bg-[#E6F0FA] text-[#005AAB] font-bold text-xs flex items-center justify-center shrink-0">
+                                    ${escapeHTML(initials)}
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold text-slate-800 truncate" title="${escapeHTML(p.name)}">${escapeHTML(p.name)}</p>
+                                    <p class="text-[11px] text-slate-500">${p.tripCount} phiếu • ${p.packageCount} kiện</p>
+                                </div>
+                            </div>
+                            <span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-[10px] font-bold text-slate-600 shrink-0">${pct}%</span>
+                        </div>
+                        <div>
+                            <div class="flex items-baseline justify-between mb-1">
+                                <span class="text-[11px] text-slate-400">Tổng tiền:</span>
+                                <span class="text-sm font-extrabold text-[#005AAB]">${formatCurrency(p.totalAmount)}</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-[#005AAB] rounded-full" style="width: ${Math.min(100, Number(pct))}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
         function renderCharts(timeLabels, timeData, stationTotals) {
-            // 1. Biểu đồ cột biến động chi phí theo thời gian
             const ctxTime = document.getElementById('costTimeChart').getContext('2d');
             if (timeChartInstance) {
                 timeChartInstance.destroy();
@@ -1487,7 +1634,6 @@
                 }
             });
 
-            // 2. Biểu đồ Doughnut phân bổ theo 6 Tổ/Trạm
             const ctxPie = document.getElementById('stationPieChart').getContext('2d');
             if (pieChartInstance) {
                 pieChartInstance.destroy();
@@ -1537,7 +1683,7 @@
         }
 
         // =========================================================================
-        // 5. QUẢN LÝ BẢNG DỮ LIỆU 9 CỘT (THÊM / SỬA / XÓA / LỌC / XUẤT EXCEL)
+        // 5. QUẢN LÝ BẢNG DỮ LIỆU (THÊM / SỬA / XÓA / LỌC / XUẤT EXCEL)
         // =========================================================================
         function getFilteredTableRecords() {
             const records = getRecords();
@@ -1552,12 +1698,12 @@
                     if (dateFrom && r.date < dateFrom) return false;
                     if (dateTo && r.date > dateTo) return false;
                     if (keyword) {
-                        const haystack = `${r.station} ${r.sender} ${r.receiver} ${r.content} ${r.voucher} ${r.note}`.toLowerCase();
+                        const haystack = `${r.station} ${r.sender} ${r.receiver} ${r.content} ${r.payer || ''} ${r.voucher} ${r.note}`.toLowerCase();
                         if (!haystack.includes(keyword)) return false;
                     }
                     return true;
                 })
-                .sort((a, b) => b.date.localeCompare(a.date)); // Sắp xếp ngày mới nhất lên đầu
+                .sort((a, b) => b.date.localeCompare(a.date));
         }
 
         function renderTable() {
@@ -1582,6 +1728,7 @@
                 totalPackages += Number(r.packages || 0);
                 totalAmount += Number(r.amount || 0);
                 const badgeColor = STATION_COLORS[r.station] || '#005AAB';
+                const payerText = r.payer ? escapeHTML(r.payer) : '<span class="text-slate-400 italic">Chưa nhập</span>';
 
                 return `
                     <tr class="hover:bg-[#F0F7FF]/70 transition">
@@ -1607,6 +1754,12 @@
                         </td>
                         <td class="py-3 px-3.5 border-r border-slate-200/70 text-right font-bold text-[#005AAB] whitespace-nowrap">
                             ${formatCurrency(r.amount)}
+                        </td>
+                        <td class="py-3 px-3.5 border-r border-slate-200/70 whitespace-nowrap">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200/80 text-emerald-800 font-semibold text-[11px]">
+                                <i class="fa-solid fa-user-check text-[10px] text-emerald-600"></i>
+                                ${payerText}
+                            </span>
                         </td>
                         <td class="py-3 px-3.5 border-r border-slate-200/70 whitespace-nowrap">
                             <span class="px-2 py-0.5 bg-slate-100 border border-slate-200 rounded-md font-mono text-[11px] font-semibold text-slate-700">
@@ -1644,7 +1797,7 @@
                     <td class="py-3 px-3.5 text-right text-[#005AAB] text-sm border-r border-slate-200">
                         ${formatCurrency(totalAmount)}
                     </td>
-                    <td colspan="3" class="py-3 px-3.5"></td>
+                    <td colspan="4" class="py-3 px-3.5"></td>
                 </tr>
             `;
         }
@@ -1657,12 +1810,21 @@
             renderTable();
         }
 
-        // Modal Thêm / Sửa bản ghi
+        function refreshPayerDatalist() {
+            const datalist = document.getElementById('payer-suggestions');
+            if (!datalist) return;
+            const defaults = ['Đầu gửi trả', 'Đầu nhận trả', 'Tổ kỹ thuật', 'Trạm Hà Nam', 'Trạm Ninh Bình', 'Trạm Thanh Hóa', 'Trạm Hà Tĩnh', 'Trạm Kỳ Nam'];
+            const existingPayers = getRecords().map(r => (r.payer || '').trim()).filter(Boolean);
+            const uniqueList = Array.from(new Set([...defaults, ...existingPayers]));
+            datalist.innerHTML = uniqueList.map(p => `<option value="${escapeHTML(p)}">`).join('');
+        }
+
         function openRecordModal(id = null) {
             const modal = document.getElementById('record-modal');
             const title = document.getElementById('record-modal-title');
             const form = document.getElementById('record-form');
             form.reset();
+            refreshPayerDatalist();
 
             if (id) {
                 const record = getRecords().find(r => r.id === id);
@@ -1676,6 +1838,7 @@
                 document.getElementById('field-content').value = record.content;
                 document.getElementById('field-packages').value = record.packages;
                 document.getElementById('field-amount').value = record.amount;
+                document.getElementById('field-payer').value = record.payer || '';
                 document.getElementById('field-voucher').value = record.voucher;
                 document.getElementById('field-note').value = record.note || '';
             } else {
@@ -1693,7 +1856,7 @@
             document.getElementById('record-modal').classList.add('hidden');
         }
 
-        document.getElementById('record-form').addEventListener('submit', function(e) {
+        document.getElementById('record-form').addEventListener('submit', async function(e) {
             e.preventDefault();
             const id = document.getElementById('record-id').value;
             const records = getRecords();
@@ -1706,6 +1869,7 @@
                 content: document.getElementById('field-content').value.trim(),
                 packages: parseInt(document.getElementById('field-packages').value, 10) || 1,
                 amount: parseInt(document.getElementById('field-amount').value, 10) || 0,
+                payer: document.getElementById('field-payer').value.trim(),
                 voucher: document.getElementById('field-voucher').value.trim(),
                 note: document.getElementById('field-note').value.trim()
             };
@@ -1714,7 +1878,7 @@
                 const idx = records.findIndex(r => r.id === id);
                 if (idx !== -1) {
                     records[idx] = { ...records[idx], ...payload };
-                    showToast('Đã cập nhật phiếu vật tư thành công!', 'success');
+                    showToast('Đã cập nhật & đồng bộ phiếu vật tư lên hệ thống!', 'success');
                 }
             } else {
                 const newRecord = {
@@ -1723,7 +1887,7 @@
                     createdBy: currentUser || 'system'
                 };
                 records.unshift(newRecord);
-                showToast('Đã thêm mới phiếu gửi/nhận vật tư!', 'success');
+                showToast('Đã thêm mới & đồng bộ phiếu gửi/nhận vật tư!', 'success');
             }
 
             saveRecords(records);
@@ -1732,7 +1896,6 @@
             updateDashboard();
         });
 
-        // Xóa bản ghi (dùng Modal xác nhận tùy chỉnh thay vì confirm())
         function promptDeleteRecord(id) {
             const record = getRecords().find(r => r.id === id);
             if (!record) return;
@@ -1755,10 +1918,9 @@
             closeDeleteModal();
             renderTable();
             updateDashboard();
-            showToast('Đã xóa phiếu vật tư khỏi hệ thống.', 'info');
+            showToast('Đã xóa phiếu vật tư & đồng bộ lên hệ thống.', 'info');
         });
 
-        // Xuất dữ liệu CSV (tương thích hoàn hảo Excel tiếng Việt có dấu nhờ BOM UTF-8)
         function exportToCSV() {
             const list = getFilteredTableRecords();
             if (list.length === 0) {
@@ -1774,6 +1936,7 @@
                 'NỘI DUNG (vật tư gì)',
                 'SỐ KIỆN',
                 'SỐ TIỀN (VNĐ)',
+                'NGƯỜI TRẢ TIỀN',
                 'SỐ PHIẾU NHẬP/ PHIẾU XUẤT',
                 'GHI CHÚ'
             ];
@@ -1789,13 +1952,15 @@
                     `"${r.content.replace(/"/g, '""')}"`,
                     r.packages,
                     r.amount,
+                    `"${(r.payer || '').replace(/"/g, '""')}"`,
                     `"${r.voucher.replace(/"/g, '""')}"`,
                     `"${(r.note || '').replace(/"/g, '""')}"`
                 ];
                 csvRows.push(row.join(','));
             });
 
-            const csvString = '\uFEFF' + csvRows.join('\n');
+            const csvString = '﻿' + csvRows.join('
+');
             const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
@@ -1819,9 +1984,7 @@
         function normalizeDateISO(val) {
             if (!val) return '';
             const str = String(val).trim();
-            // Đã đúng chuẩn YYYY-MM-DD
             if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
-            // Chuỗi ISO từ Google Sheets (VD: "2026-12-03T17:00:00.000Z" -> đổi sang giờ địa phương VN sẽ thành 2026-12-04)
             if (str.includes('T')) {
                 const parsed = new Date(str);
                 if (!isNaN(parsed.getTime())) {
@@ -1831,12 +1994,10 @@
                     return `${y}-${m}-${d}`;
                 }
             }
-            // Dạng DD/MM/YYYY
             if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(str)) {
                 const [d, m, y] = str.split('/');
                 return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
             }
-            // Dạng Date string mặc định của JS/Sheets (VD: "Fri Dec 04 2026 00:00:00 GMT+0700...")
             const dObj = new Date(str);
             if (!isNaN(dObj.getTime())) {
                 const y = dObj.getFullYear();
@@ -1897,7 +2058,7 @@
         }
 
         // =========================================================================
-        // 7. KHỞI CHẠY ỨNG DỤNG KHI TẢI TRANG
+        // 7. KHỞI CHẠY ỨNG DỤNG & TỰ ĐỘNG ĐỒNG BỘ ĐA THIẾT BỊ
         // =========================================================================
         window.addEventListener('DOMContentLoaded', async () => {
             initStorage();
@@ -1905,25 +2066,37 @@
 
             const dateDisplay = document.getElementById('current-date-display');
             if (dateDisplay) {
-                dateDisplay.textContent = 'Thứ Sáu, 04/12/2026';
+                const now = new Date();
+                const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+                dateDisplay.textContent = `${days[now.getDay()]}, ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
             }
 
-            // Tải dữ liệu tài khoản và phiếu vật tư mới nhất từ Google Apps Script
             await fetchCloudData(false);
 
-            // Kiểm tra phiên đăng nhập đã lưu
             const savedSession = localStorage.getItem(STORAGE_KEYS.SESSION);
             const usersMap = getUsersMap();
             if (savedSession && ALLOWED_USERS.includes(savedSession) && usersMap[savedSession] && !usersMap[savedSession].mustChangePassword) {
                 completeLogin(savedSession);
             }
 
-            // Tự động đồng bộ dữ liệu mỗi 30 giây khi đang đăng nhập
+            // Tự động đồng bộ dữ liệu mỗi 15 giây để các máy tính / điện thoại khác thấy số liệu mới
             setInterval(() => {
                 if (currentUser && document.visibilityState === 'visible') {
                     fetchCloudData(false);
                 }
-            }, 30000);
+            }, 15000);
+
+            // Đồng bộ ngay lập tức khi người dùng chuyển từ app khác quay lại tab/trình duyệt trên điện thoại hoặc PC
+            document.addEventListener('visibilitychange', () => {
+                if (currentUser && document.visibilityState === 'visible') {
+                    fetchCloudData(false);
+                }
+            });
+            window.addEventListener('focus', () => {
+                if (currentUser) {
+                    fetchCloudData(false);
+                }
+            });
         });
     </script>
 </body>
