@@ -753,6 +753,10 @@
 
             // Khởi tạo dữ liệu mẫu thực tế năm 2026 (tập trung quanh tháng 11 & tháng 12/2026)
             let records = JSON.parse(localStorage.getItem(STORAGE_KEYS.RECORDS) || 'null');
+            if (Array.isArray(records) && records.length > 0) {
+                records = records.map(r => ({ ...r, date: normalizeDateISO(r.date) }));
+                localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
+            }
             if (!records || records.length === 0) {
                 records = [
                     {
@@ -967,8 +971,12 @@
         // =========================================================================
         // ĐỒNG BỘ DỮ LIỆU ĐA THIẾT BỊ QUA GOOGLE APPS SCRIPT & GOOGLE SHEETS
         // =========================================================================
+        let lastLocalMutationTime = 0;
+
         async function fetchCloudData(showNotify = false) {
             if (!APPS_SCRIPT_URL) return;
+            if (!showNotify && Date.now() - lastLocalMutationTime < 6000) return;
+
             const syncIcon = document.getElementById('sync-icon');
             if (syncIcon) syncIcon.classList.add('fa-spin');
 
@@ -979,7 +987,7 @@
                     if (Array.isArray(data.records) && data.records.length > 0) {
                         const normalizedRecords = data.records.map(r => ({
                             ...r,
-                            date: String(r.date || '').slice(0, 10),
+                            date: normalizeDateISO(r.date),
                             packages: Number(r.packages || 0),
                             amount: Number(r.amount || 0)
                         }));
@@ -1023,6 +1031,7 @@
 
         async function pushCloudData(action, payloadObj) {
             if (!APPS_SCRIPT_URL) return;
+            lastLocalMutationTime = Date.now();
             try {
                 await fetch(APPS_SCRIPT_URL, {
                     method: 'POST',
@@ -1661,7 +1670,7 @@
                 title.textContent = 'Chỉnh Sửa Phiếu Gửi / Nhận Vật Tư';
                 document.getElementById('record-id').value = record.id;
                 document.getElementById('field-station').value = record.station;
-                document.getElementById('field-date').value = record.date;
+                document.getElementById('field-date').value = normalizeDateISO(record.date);
                 document.getElementById('field-sender').value = record.sender;
                 document.getElementById('field-receiver').value = record.receiver;
                 document.getElementById('field-content').value = record.content;
@@ -1672,7 +1681,9 @@
             } else {
                 title.textContent = 'Thêm Mới Phiếu Gửi / Nhận Vật Tư';
                 document.getElementById('record-id').value = '';
-                document.getElementById('field-date').value = '2026-12-04';
+                const now = new Date();
+                const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+                document.getElementById('field-date').value = localToday;
             }
 
             modal.classList.remove('hidden');
@@ -1805,9 +1816,41 @@
             return Number(num || 0).toLocaleString('vi-VN') + ' ₫';
         }
 
+        function normalizeDateISO(val) {
+            if (!val) return '';
+            const str = String(val).trim();
+            // Đã đúng chuẩn YYYY-MM-DD
+            if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+            // Chuỗi ISO từ Google Sheets (VD: "2026-12-03T17:00:00.000Z" -> đổi sang giờ địa phương VN sẽ thành 2026-12-04)
+            if (str.includes('T')) {
+                const parsed = new Date(str);
+                if (!isNaN(parsed.getTime())) {
+                    const y = parsed.getFullYear();
+                    const m = String(parsed.getMonth() + 1).padStart(2, '0');
+                    const d = String(parsed.getDate()).padStart(2, '0');
+                    return `${y}-${m}-${d}`;
+                }
+            }
+            // Dạng DD/MM/YYYY
+            if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(str)) {
+                const [d, m, y] = str.split('/');
+                return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+            }
+            // Dạng Date string mặc định của JS/Sheets (VD: "Fri Dec 04 2026 00:00:00 GMT+0700...")
+            const dObj = new Date(str);
+            if (!isNaN(dObj.getTime())) {
+                const y = dObj.getFullYear();
+                const m = String(dObj.getMonth() + 1).padStart(2, '0');
+                const d = String(dObj.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+            return str.slice(0, 10);
+        }
+
         function formatDateVN(isoDate) {
-            if (!isoDate || !isoDate.includes('-')) return isoDate;
-            const [y, m, d] = isoDate.split('-');
+            const clean = normalizeDateISO(isoDate);
+            if (!clean || !clean.includes('-')) return clean;
+            const [y, m, d] = clean.split('-');
             return `${d}/${m}/${y}`;
         }
 
