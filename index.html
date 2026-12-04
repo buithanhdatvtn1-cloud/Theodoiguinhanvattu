@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Quản lý Công tác Gửi / Nhận Vật tư - VNPT</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        vnpt: {
+                            primary: '#005AAB',
+                            dark: '#004280',
+                            light: '#E6F0FA',
+                            accent: '#0072CE',
+                            sky: '#F0F7FF'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F4F7FA;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .vnpt-gradient {
+            background: linear-gradient(135deg, #005AAB 0%, #0072CE 100%);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- MÀN HÌNH 1: ĐĂNG NHẬP (LOGIN VIEW)                                    -->
+    <!-- ===================================================================== -->
+    <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-[#E6F0FA] to-slate-200">
+        <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200/80 overflow-hidden animate-fade-in">
+            <!-- Header Logo VNPT -->
+            <div class="pt-8 pb-6 px-8 text-center bg-white border-b border-slate-100">
+                <div class="inline-flex flex-col items-center justify-center mb-3">
+                    <!-- SVG Logo VNPT chuẩn xác theo ảnh đính kèm -->
+                    <svg class="w-24 h-24" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Quả cầu VNPT -->
+                        <path d="M134.5 34.5C128.2 31.8 119.5 34.2 110.2 40.2C102.8 37.8 94.6 36.8 86 37.6C54.5 40.5 31.5 68.5 34.4 100C35.2 108.5 37.8 116.4 41.8 123.3C36.8 112.5 36.2 98.2 41.2 84.5C47.5 67.2 61.5 57.5 71.2 61.2C81.2 65 81.5 83.2 70.5 104.5C59.2 126.2 47.5 144.8 53.5 154.5C59.5 164.2 81.5 158.5 106.5 140.5C131.5 122.5 151.2 96.5 156.5 72.5C161.2 51.2 153.2 38.2 141.5 35.5C139.2 35 136.8 34.8 134.5 34.5ZM116.5 43.2C125.8 37.5 134.8 36.2 139.5 40.2C142.8 43 143.5 48.2 142.2 54.5C135.2 49.5 126.5 45.6 116.5 43.2Z" fill="#005AAB"/>
+                        <path d="M148.5 88.5C143.2 106.2 131.5 124.2 114.5 138.2C102.5 148.1 90.2 155.2 79.5 159.5C86.2 161.2 93.4 161.8 100.8 161.1C132.3 158.2 155.3 130.2 152.4 98.7C151.9 95.2 150.5 91.8 148.5 88.5Z" fill="#005AAB"/>
+                        <!-- Chữ VNPT -->
+                        <text x="100" y="190" text-anchor="middle" fill="#005AAB" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="30" letter-spacing="8">VNPT</text>
+                    </svg>
+                </div>
+                <h1 class="text-lg font-bold text-[#005AAB] tracking-tight uppercase">Hệ thống Quản lý Gửi / Nhận Vật tư</h1>
+                <p class="text-xs text-slate-500 mt-1">Vui lòng đăng nhập bằng tài khoản nội bộ để tiếp tục</p>
+            </div>
+
+            <!-- Form Đăng nhập -->
+            <form id="login-form" class="p-8 space-y-5">
+                <div id="login-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation text-sm shrink-0"></i>
+                    <span id="login-error-text">Tên đăng nhập hoặc mật khẩu không chính xác.</span>
+                </div>
+
+                <div>
+                    <label for="username" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Tên đăng nhập</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-user text-sm"></i>
+                        </span>
+                        <input type="text" id="username" required autocomplete="username" placeholder="Ví dụ: nhmai, pxan, kt.daivinh..."
+                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB] focus:bg-white transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="password" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Mật khẩu</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-lock text-sm"></i>
+                        </span>
+                        <input type="password" id="password" required autocomplete="current-password" placeholder="Nhập mật khẩu (mặc định: 123456)"
+                            class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB] focus:bg-white transition">
+                        <button type="button" onclick="togglePasswordVisibility('password', 'eye-login')" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600">
+                            <i id="eye-login" class="fa-solid fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3 px-4 vnpt-gradient hover:opacity-95 text-white font-semibold rounded-xl shadow-md shadow-[#005AAB]/25 transition flex items-center justify-center gap-2 text-sm">
+                    <span>Đăng nhập hệ thống</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+                <!-- Gợi ý danh sách tài khoản nhanh cho người quản trị dễ kiểm thử -->
+                <div class="pt-3 border-t border-slate-100">
+                    <details class="text-xs text-slate-500">
+                        <summary class="cursor-pointer font-medium text-[#005AAB] hover:underline select-none">Danh sách tài khoản được cấp quyền (13 user)</summary>
+                        <div class="mt-2 p-2.5 bg-slate-50 rounded-lg border border-slate-200/70 flex flex-wrap gap-1.5" id="user-chips-container">
+                            <!-- Render bằng JS -->
+                        </div>
+                    </details>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MÀN HÌNH 2: BẮT BUỘC ĐỔI MẬT KHẨU LẦN ĐẦU (FORCE CHANGE PASSWORD)      -->
+    <!-- ===================================================================== -->
+    <div id="force-change-pw-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden animate-fade-in">
+            <div class="vnpt-gradient px-6 py-5 text-white">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-shield-halved text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold">Yêu cầu Bảo mật Tài khoản</h2>
+                        <p class="text-xs text-blue-100 mt-0.5">Vui lòng đổi mật khẩu mặc định trước khi sử dụng</p>
+                    </div>
+                </div>
+            </div>
+
+            <form id="force-pw-form" class="p-6 space-y-4">
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs leading-relaxed">
+                    Xin chào <strong id="force-pw-username" class="text-[#005AAB]"></strong>, bạn đang sử dụng mật khẩu mặc định <code class="font-bold">123456</code>. Để đảm bảo an toàn dữ liệu vật tư VNPT, vui lòng thiết lập mật khẩu mới có <strong>tối thiểu 6 ký tự</strong>.
+                </div>
+
+                <div id="force-pw-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation shrink-0"></i>
+                    <span id="force-pw-error-text"></span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Mật khẩu mới (ít nhất 6 ký tự)</label>
+                    <div class="relative">
+                        <input type="password" id="new-pw-input" required minlength="6" placeholder="Nhập mật khẩu mới..."
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB] focus:bg-white">
+                        <button type="button" onclick="togglePasswordVisibility('new-pw-input', 'eye-new-pw')" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400">
+                            <i id="eye-new-pw" class="fa-solid fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Xác nhận mật khẩu mới</label>
+                    <div class="relative">
+                        <input type="password" id="confirm-pw-input" required minlength="6" placeholder="Nhập lại mật khẩu mới..."
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB] focus:bg-white">
+                        <button type="button" onclick="togglePasswordVisibility('confirm-pw-input', 'eye-confirm-pw')" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400">
+                            <i id="eye-confirm-pw" class="fa-solid fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="logout()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition">
+                        Quay lại Đăng nhập
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl vnpt-gradient text-white hover:opacity-95 text-xs font-semibold shadow-md shadow-[#005AAB]/20 transition">
+                        Cập nhật & Vào hệ thống
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MÀN HÌNH 3: ỨNG DỤNG CHÍNH (MAIN APP)                                 -->
+    <!-- ===================================================================== -->
+    <div id="main-app" class="hidden flex-1 flex flex-col">
+        
+        <!-- HEADER THƯƠNG HIỆU VNPT -->
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+            <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+                <!-- Left: Logo VNPT & Tiêu đề hệ thống -->
+                <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+                    <div class="flex flex-col items-center justify-center shrink-0 bg-white px-2 py-1 rounded-xl border border-slate-100 shadow-xs">
+                        <svg class="w-11 h-11 sm:w-12 sm:h-12" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M134.5 34.5C128.2 31.8 119.5 34.2 110.2 40.2C102.8 37.8 94.6 36.8 86 37.6C54.5 40.5 31.5 68.5 34.4 100C35.2 108.5 37.8 116.4 41.8 123.3C36.8 112.5 36.2 98.2 41.2 84.5C47.5 67.2 61.5 57.5 71.2 61.2C81.2 65 81.5 83.2 70.5 104.5C59.2 126.2 47.5 144.8 53.5 154.5C59.5 164.2 81.5 158.5 106.5 140.5C131.5 122.5 151.2 96.5 156.5 72.5C161.2 51.2 153.2 38.2 141.5 35.5C139.2 35 136.8 34.8 134.5 34.5ZM116.5 43.2C125.8 37.5 134.8 36.2 139.5 40.2C142.8 43 143.5 48.2 142.2 54.5C135.2 49.5 126.5 45.6 116.5 43.2Z" fill="#005AAB"/>
+                            <path d="M148.5 88.5C143.2 106.2 131.5 124.2 114.5 138.2C102.5 148.1 90.2 155.2 79.5 159.5C86.2 161.2 93.4 161.8 100.8 161.1C132.3 158.2 155.3 130.2 152.4 98.7C151.9 95.2 150.5 91.8 148.5 88.5Z" fill="#005AAB"/>
+                            <text x="100" y="190" text-anchor="middle" fill="#005AAB" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="32" letter-spacing="8">VNPT</text>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="hidden md:inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-[#E6F0FA] text-[#005AAB] rounded-md">Logistics & Vật tư</span>
+                            <span class="text-[11px] text-slate-400 hidden sm:inline" id="current-date-display"></span>
+                        </div>
+                        <h1 class="text-sm sm:text-lg lg:text-xl font-extrabold text-[#005AAB] tracking-tight truncate">
+                            HỆ THỐNG QUẢN LÝ CÔNG TÁC GỬI / NHẬN VẬT TƯ - VNPT
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Right: User Info & Actions -->
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <div class="hidden sm:flex items-center gap-2.5 px-3 py-1.5 bg-slate-50 border border-slate-200/80 rounded-xl">
+                        <div class="w-8 h-8 rounded-lg vnpt-gradient text-white flex items-center justify-center font-bold text-xs uppercase" id="header-user-avatar">
+                            U
+                        </div>
+                        <div class="text-left">
+                            <p class="text-xs font-bold text-slate-800 leading-tight" id="header-username">username</p>
+                            <p class="text-[10px] text-emerald-600 font-medium flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Đang trực tuyến
+                            </p>
+                        </div>
+                    </div>
+
+                    <button onclick="fetchCloudData(true)" title="Làm mới & đồng bộ dữ liệu từ Google Sheet" class="px-3 py-2 rounded-xl border border-[#005AAB]/30 bg-[#E6F0FA]/70 hover:bg-[#E6F0FA] text-[#005AAB] text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i id="sync-icon" class="fa-solid fa-rotate"></i>
+                        <span class="hidden md:inline">Đồng bộ</span>
+                    </button>
+
+                    <button onclick="openChangePasswordModal()" title="Đổi mật khẩu" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-key text-[#005AAB]"></i>
+                        <span class="hidden md:inline">Đổi mật khẩu</span>
+                    </button>
+
+                    <button onclick="logout()" title="Đăng xuất" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200/60 text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span class="hidden md:inline">Đăng xuất</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+            <!-- =============================================================== -->
+            <!-- PHẦN 1: DASHBOARD THỐNG KÊ CHI PHÍ (NGÀY / TUẦN / THÁNG / NĂM)  -->
+            <!-- =============================================================== -->
+            <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6 space-y-5">
+                <!-- Dashboard Header & Time Filter Controls -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-lg bg-[#E6F0FA] text-[#005AAB] flex items-center justify-center">
+                                <i class="fa-solid fa-chart-pie text-sm"></i>
+                            </div>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-800">Dashboard Thống kê Chi phí Vận chuyển & Vật tư</h2>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">Theo dõi biến động chi phí gửi/nhận vật tư theo chu kỳ thời gian và từng Tổ/Trạm</p>
+                    </div>
+
+                    <!-- Bộ lọc Ngày / Tuần / Tháng / Năm -->
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <!-- Segmented Control -->
+                        <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/70" role="group">
+                            <button type="button" onclick="setDashboardPeriod('day')" id="btn-period-day" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Ngày</button>
+                            <button type="button" onclick="setDashboardPeriod('week')" id="btn-period-week" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Tuần</button>
+                            <button type="button" onclick="setDashboardPeriod('month')" id="btn-period-month" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Tháng</button>
+                            <button type="button" onclick="setDashboardPeriod('year')" id="btn-period-year" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Năm</button>
+                        </div>
+
+                        <!-- Dynamic Date/Week/Month/Year Picker -->
+                        <div id="dashboard-picker-container" class="flex items-center gap-2">
+                            <!-- Render động bằng JS tùy theo chế độ Ngày/Tuần/Tháng/Năm -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 Thẻ KPI Tổng quan -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <!-- KPI 1: Tổng chi phí -->
+                    <div class="p-4 rounded-2xl bg-gradient-to-br from-[#005AAB] to-[#0072CE] text-white shadow-md shadow-[#005AAB]/15 relative overflow-hidden">
+                        <div class="relative z-10">
+                            <p class="text-xs font-medium text-blue-100 uppercase tracking-wider">Tổng chi phí gửi/nhận</p>
+                            <h3 class="text-2xl font-extrabold mt-1.5 tracking-tight" id="kpi-total-cost">0 ₫</h3>
+                            <p class="text-[11px] text-blue-100 mt-2 flex items-center gap-1" id="kpi-period-label">
+                                <i class="fa-regular fa-calendar"></i> Kỳ hiện tại
+                            </p>
+                        </div>
+                        <i class="fa-solid fa-coins text-6xl text-white/10 absolute -bottom-2 -right-2"></i>
+                    </div>
+
+                    <!-- KPI 2: Tổng số chuyến / phiếu -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-[#005AAB]/30 transition">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tổng số chuyến / phiếu</p>
+                                <h3 class="text-2xl font-extrabold text-slate-800 mt-1.5" id="kpi-total-trips">0</h3>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-blue-100/80 text-[#005AAB] flex items-center justify-center">
+                                <i class="fa-solid fa-truck-fast text-base"></i>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-2">Phiếu nhập / xuất vật tư phát sinh</p>
+                    </div>
+
+                    <!-- KPI 3: Tổng số kiện hàng -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-[#005AAB]/30 transition">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tổng số kiện vật tư</p>
+                                <h3 class="text-2xl font-extrabold text-slate-800 mt-1.5" id="kpi-total-packages">0</h3>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-emerald-100/80 text-emerald-700 flex items-center justify-center">
+                                <i class="fa-solid fa-boxes-stacked text-base"></i>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-2">Tổng khối lượng kiện hàng luân chuyển</p>
+                    </div>
+
+                    <!-- KPI 4: Tổ/Trạm chi phí cao nhất -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-[#005AAB]/30 transition">
+                        <div class="flex items-start justify-between">
+                            <div class="min-w-0 pr-2">
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tổ/Trạm chi phí cao nhất</p>
+                                <h3 class="text-xl font-extrabold text-[#005AAB] mt-1.5 truncate" id="kpi-top-station">--</h3>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-amber-100/80 text-amber-600 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-building-flag text-base"></i>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-600 font-medium mt-2 truncate" id="kpi-top-station-cost">0 ₫</p>
+                    </div>
+                </div>
+
+                <!-- Biểu đồ trực quan Chart.js -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 pt-2">
+                    <!-- Biểu đồ 1: Biến động chi phí theo thời gian (2/3 width) -->
+                    <div class="lg:col-span-2 bg-slate-50/70 rounded-2xl border border-slate-200/80 p-4 flex flex-col">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-[#005AAB]"></span>
+                                <span id="time-chart-title">Biến động chi phí theo thời gian</span>
+                            </h3>
+                            <span class="text-[11px] text-slate-400 font-medium">Đơn vị: VNĐ</span>
+                        </div>
+                        <div class="relative flex-1 min-h-[260px] w-full">
+                            <canvas id="costTimeChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Biểu đồ 2: Phân bổ chi phí theo 6 Tổ/Trạm (1/3 width) -->
+                    <div class="bg-slate-50/70 rounded-2xl border border-slate-200/80 p-4 flex flex-col">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-[#0072CE]"></span>
+                                <span>Tỷ trọng chi phí theo Tổ/Trạm</span>
+                            </h3>
+                        </div>
+                        <div class="relative flex-1 min-h-[260px] w-full flex items-center justify-center">
+                            <canvas id="stationPieChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- PHẦN 2: QUẢN LÝ DANH SÁCH GỬI / NHẬN VẬT TƯ (9 CỘT CHUẨN MẪU)   -->
+            <!-- =============================================================== -->
+            <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                <!-- Toolbar & Action Buttons -->
+                <div class="p-5 sm:p-6 border-b border-slate-200/80 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-8 h-8 rounded-lg bg-[#E6F0FA] text-[#005AAB] flex items-center justify-center">
+                                    <i class="fa-solid fa-table-list text-sm"></i>
+                                </div>
+                                <h2 class="text-base sm:text-lg font-bold text-slate-800">Sổ Theo dõi Công tác Gửi / Nhận Vật tư</h2>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">Quản lý chi tiết chứng từ, phiếu nhập/xuất, số kiện và cước phí vận chuyển của 6 Tổ/Trạm</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button onclick="exportToCSV()" class="px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold flex items-center gap-2 transition">
+                                <i class="fa-solid fa-file-excel text-sm"></i>
+                                <span>Xuất Excel (CSV)</span>
+                            </button>
+                            <button onclick="openRecordModal()" class="px-4 py-2.5 rounded-xl vnpt-gradient hover:opacity-95 text-white text-xs font-semibold shadow-md shadow-[#005AAB]/20 flex items-center gap-2 transition">
+                                <i class="fa-solid fa-plus text-sm"></i>
+                                <span>Thêm phiếu gửi/nhận</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bộ lọc tìm kiếm bảng dữ liệu -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-2">
+                        <!-- Tìm kiếm từ khóa -->
+                        <div class="lg:col-span-4 relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                            </span>
+                            <input type="text" id="filter-search" oninput="renderTable()" placeholder="Tìm vật tư, người gửi/nhận, số phiếu..."
+                                class="w-full pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB] focus:bg-white">
+                        </div>
+
+                        <!-- Lọc theo 6 Tổ/Trạm -->
+                        <div class="lg:col-span-3">
+                            <select id="filter-station" onchange="renderTable()"
+                                class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB] focus:bg-white">
+                                <option value="ALL">-- Tất cả Tổ / Trạm (6 đơn vị) --</option>
+                                <option value="Hà Nam">Hà Nam</option>
+                                <option value="Ninh Bình">Ninh Bình</option>
+                                <option value="Thanh Hóa">Thanh Hóa</option>
+                                <option value="Tổ kỹ thuật">Tổ kỹ thuật</option>
+                                <option value="Hà Tĩnh">Hà Tĩnh</option>
+                                <option value="Kỳ Nam">Kỳ Nam</option>
+                            </select>
+                        </div>
+
+                        <!-- Từ ngày -->
+                        <div class="lg:col-span-2 flex items-center gap-1.5">
+                            <span class="text-[11px] text-slate-500 shrink-0">Từ:</span>
+                            <input type="date" id="filter-date-from" onchange="renderTable()"
+                                class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB] focus:bg-white">
+                        </div>
+
+                        <!-- Đến ngày -->
+                        <div class="lg:col-span-2 flex items-center gap-1.5">
+                            <span class="text-[11px] text-slate-500 shrink-0">Đến:</span>
+                            <input type="date" id="filter-date-to" onchange="renderTable()"
+                                class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB] focus:bg-white">
+                        </div>
+
+                        <!-- Nút xóa bộ lọc -->
+                        <div class="lg:col-span-1">
+                            <button onclick="resetTableFilters()" title="Xóa bộ lọc" class="w-full py-2 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-medium flex items-center justify-center gap-1 transition">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span class="lg:hidden">Đặt lại</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bảng Dữ Liệu 9 Cột Chính Xác Theo Ảnh Mẫu -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[1150px]">
+                        <thead>
+                            <tr class="bg-[#005AAB] text-white text-[11px] font-bold uppercase tracking-wider">
+                                <th class="py-3.5 px-3.5 border-r border-white/15 whitespace-nowrap">TỔ/TRẠM</th>
+                                <th class="py-3.5 px-3.5 border-r border-white/15 whitespace-nowrap text-center">NGÀY THÁNG</th>
+                                <th class="py-3.5 px-3.5 border-r border-white/15">ĐỊA ĐIỂM GỬI, NGƯỜI GỬI</th>
+                                <th class="py-3.5 px-3.5 border-r border-white/15">ĐỊA ĐIỂM NHẬN, NGƯỜI NHẬN</th>
+                                <th class="py-3.5 px-3.5 border-r border-white/15">NỘI DUNG (vật tư gì)</th>
+                                <th class="py-3.5 px-3 border-r border-white/15 text-center whitespace-nowrap">SỐ KIỆN</th>
+                                <th class="py-3.5 px-3.5 border-r border-white/15 text-right whitespace-nowrap">SỐ TIỀN</th>
+                                <th class="py-3.5 px-3.5 border-r border-white/15 whitespace-nowrap">SỐ PHIẾU NHẬP/ PHIẾU XUẤT</th>
+                                <th class="py-3.5 px-3.5 border-r border-white/15">GHI CHÚ</th>
+                                <th class="py-3.5 px-3 text-center whitespace-nowrap w-24">THAO TÁC</th>
+                            </tr>
+                        </thead>
+                        <tbody id="records-table-body" class="divide-y divide-slate-200 text-xs text-slate-700">
+                            <!-- Dữ liệu được render qua JavaScript -->
+                        </tbody>
+                        <tfoot id="records-table-foot" class="bg-slate-50 border-t-2 border-slate-200 font-bold text-xs text-slate-800">
+                            <!-- Tổng hợp chân bảng -->
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Empty State -->
+                <div id="table-empty-state" class="hidden py-12 px-4 text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                        <i class="fa-solid fa-box-open text-2xl"></i>
+                    </div>
+                    <h4 class="text-sm font-bold text-slate-700">Không tìm thấy dữ liệu phù hợp</h4>
+                    <p class="text-xs text-slate-500 mt-1">Vui lòng thử thay đổi từ khóa tìm kiếm hoặc thêm phiếu gửi/nhận vật tư mới.</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-6 lg:px-8 mt-auto">
+            <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+                <p>© 2026 <strong class="text-[#005AAB]">VNPT</strong> - Hệ thống Quản lý Công tác Gửi / Nhận Vật tư Nội bộ.</p>
+                <p>Đơn vị áp dụng: Hà Nam • Ninh Bình • Thanh Hóa • Tổ kỹ thuật • Hà Tĩnh • Kỳ Nam</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: THÊM MỚI / CHỈNH SỬA PHIẾU GỬI NHẬN VẬT TƯ                   -->
+    <!-- ===================================================================== -->
+    <div id="record-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full overflow-hidden my-auto animate-fade-in">
+            <div class="vnpt-gradient px-6 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-file-invoice text-base"></i>
+                    <h3 class="text-base font-bold" id="record-modal-title">Thêm Mới Phiếu Gửi / Nhận Vật Tư</h3>
+                </div>
+                <button type="button" onclick="closeRecordModal()" class="text-white/80 hover:text-white transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="record-form" class="p-6 space-y-4">
+                <input type="hidden" id="record-id">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- 1. TỔ/TRẠM -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">1. TỔ/TRẠM <span class="text-red-500">*</span></label>
+                        <select id="field-station" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB] focus:bg-white">
+                            <option value="">-- Chọn Tổ/Trạm --</option>
+                            <option value="Hà Nam">Hà Nam</option>
+                            <option value="Ninh Bình">Ninh Bình</option>
+                            <option value="Thanh Hóa">Thanh Hóa</option>
+                            <option value="Tổ kỹ thuật">Tổ kỹ thuật</option>
+                            <option value="Hà Tĩnh">Hà Tĩnh</option>
+                            <option value="Kỳ Nam">Kỳ Nam</option>
+                        </select>
+                    </div>
+
+                    <!-- 2. NGÀY THÁNG -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">2. NGÀY THÁNG <span class="text-red-500">*</span></label>
+                        <input type="date" id="field-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB] focus:bg-white">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- 3. ĐỊA ĐIỂM GỬI, NGƯỜI GỬI -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">3. ĐỊA ĐIỂM GỬI, NGƯỜI GỬI <span class="text-red-500">*</span></label>
+                        <input type="text" id="field-sender" required placeholder="VD: Kho Trung tâm Hà Nội - Nguyễn Văn A"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB] focus:bg-white">
+                    </div>
+
+                    <!-- 4. ĐỊA ĐIỂM NHẬN, NGƯỜI NHẬN -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">4. ĐỊA ĐIỂM NHẬN, NGƯỜI NHẬN <span class="text-red-500">*</span></label>
+                        <input type="text" id="field-receiver" required placeholder="VD: Trạm VT Thanh Hóa - Trần Văn B"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB] focus:bg-white">
+                    </div>
+                </div>
+
+                <!-- 5. NỘI DUNG (vật tư gì) -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">5. NỘI DUNG (vật tư gì) <span class="text-red-500">*</span></label>
+                    <input type="text" id="field-content" required placeholder="VD: Cáp quang 24FO, Modem ONT WiFi 6, Bộ chia quang Splitter..."
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB] focus:bg-white">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <!-- 6. SỐ KIỆN -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">6. SỐ KIỆN <span class="text-red-500">*</span></label>
+                        <input type="number" id="field-packages" required min="1" step="1" placeholder="VD: 5"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB] focus:bg-white">
+                    </div>
+
+                    <!-- 7. SỐ TIỀN -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">7. SỐ TIỀN (VNĐ) <span class="text-red-500">*</span></label>
+                        <input type="number" id="field-amount" required min="0" step="1000" placeholder="VD: 450000"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-[#005AAB] focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB] focus:bg-white">
+                    </div>
+
+                    <!-- 8. SỐ PHIẾU NHẬP/ PHIẾU XUẤT -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">8. SỐ PHIẾU NHẬP/ XUẤT <span class="text-red-500">*</span></label>
+                        <input type="text" id="field-voucher" required placeholder="VD: PX-2026/089"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB] focus:bg-white">
+                    </div>
+                </div>
+
+                <!-- 9. GHI CHÚ -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">9. GHI CHÚ</label>
+                    <textarea id="field-note" rows="2" placeholder="Nhập ghi chú vận chuyển, nhà xe, tình trạng niêm phong..."
+                        class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB] focus:bg-white"></textarea>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeRecordModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition">
+                        Hủy bỏ
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl vnpt-gradient text-white hover:opacity-95 text-xs font-semibold shadow-md shadow-[#005AAB]/20 flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Lưu thông tin phiếu</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: ĐỔI MẬT KHẨU CHỦ ĐỘNG (TỪ HEADER)                            -->
+    <!-- ===================================================================== -->
+    <div id="user-change-pw-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden animate-fade-in">
+            <div class="vnpt-gradient px-6 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-key"></i>
+                    <h3 class="text-base font-bold">Đổi Mật Khẩu Tài Khoản</h3>
+                </div>
+                <button type="button" onclick="closeChangePasswordModal()" class="text-white/80 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="user-change-pw-form" class="p-6 space-y-4">
+                <div id="user-pw-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation shrink-0"></i>
+                    <span id="user-pw-error-text"></span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Mật khẩu hiện tại</label>
+                    <input type="password" id="old-pw-input" required placeholder="Nhập mật khẩu hiện tại..."
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB]">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Mật khẩu mới (ít nhất 6 ký tự)</label>
+                    <input type="password" id="user-new-pw-input" required minlength="6" placeholder="Nhập mật khẩu mới..."
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB]">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Xác nhận mật khẩu mới</label>
+                    <input type="password" id="user-confirm-pw-input" required minlength="6" placeholder="Nhập lại mật khẩu mới..."
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#005AAB]/30 focus:border-[#005AAB]">
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeChangePasswordModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-semibold">
+                        Đóng
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl vnpt-gradient text-white hover:opacity-95 text-xs font-semibold shadow-md">
+                        Lưu mật khẩu mới
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: XÁC NHẬN XÓA BẢN GHI (THAY THẾ CONFIRM() CỦA TRÌNH DUYỆT)    -->
+    <!-- ===================================================================== -->
+    <div id="delete-confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full p-6 text-center animate-fade-in">
+            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-3">
+                <i class="fa-solid fa-trash-can text-lg"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-800">Xác nhận xóa phiếu vật tư?</h3>
+            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed" id="delete-confirm-desc">
+                Dữ liệu sau khi xóa sẽ không thể khôi phục. Bạn có chắc chắn muốn tiếp tục?
+            </p>
+            <div class="mt-5 flex items-center justify-center gap-3">
+                <button type="button" onclick="closeDeleteModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold">
+                    Hủy bỏ
+                </button>
+                <button type="button" id="confirm-delete-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold shadow-md shadow-red-600/20">
+                    Xóa phiếu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC                                                      -->
+    <!-- ===================================================================== -->
+    <script>
+        // =========================================================================
+        // 1. CẤU HÌNH HẰNG SỐ & DỮ LIỆU MẶC ĐỊNH
+        // =========================================================================
+        const ALLOWED_USERS = [
+            'nhmai', 'nguyenthithuthuy', 'phanthihoa1', 'pxan', 'ngannt',
+            'htngoc', 'chiennv3', 'ndnguyen', 'nguyenvancuong1', 'phanthanhha1',
+            'ththanh', 'btdat', 'kt.daivinh'
+        ];
+
+        const STATIONS = [
+            'Hà Nam', 'Ninh Bình', 'Thanh Hóa', 'Tổ kỹ thuật', 'Hà Tĩnh', 'Kỳ Nam'
+        ];
+
+        const STATION_COLORS = {
+            'Hà Nam': '#005AAB',
+            'Ninh Bình': '#0088FE',
+            'Thanh Hóa': '#00C49F',
+            'Tổ kỹ thuật': '#FF8042',
+            'Hà Tĩnh': '#8884D8',
+            'Kỳ Nam': '#F59E0B'
+        };
+
+        const STORAGE_KEYS = {
+            USERS: 'vnpt_vattu_users_v1',
+            RECORDS: 'vnpt_vattu_records_v1',
+            SESSION: 'vnpt_vattu_session_v1'
+        };
+
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzcSWNETo1gsxhsMDpa2YCHFp3Vo_k3weO65_-CkKwD_S_Gd0YYgpHBF0GNRRiLePwm/exec';
+
+        let currentUser = null;
+        let pendingFirstLoginUser = null;
+        let currentPeriod = 'month'; // 'day' | 'week' | 'month' | 'year'
+        let timeChartInstance = null;
+        let pieChartInstance = null;
+        let recordIdToDelete = null;
+
+        // =========================================================================
+        // 2. KHỞI TẠO DỮ LIỆU LOCALSTORAGE (TÀI KHOẢN & 15 BẢN GHI MẪU 2026)
+        // =========================================================================
+        function initStorage() {
+            // Khởi tạo tài khoản
+            let usersMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || 'null');
+            if (!usersMap) {
+                usersMap = {};
+                ALLOWED_USERS.forEach(u => {
+                    usersMap[u] = {
+                        password: '123456',
+                        mustChangePassword: true
+                    };
+                });
+                localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(usersMap));
+            }
+
+            // Khởi tạo dữ liệu mẫu thực tế năm 2026 (tập trung quanh tháng 11 & tháng 12/2026)
+            let records = JSON.parse(localStorage.getItem(STORAGE_KEYS.RECORDS) || 'null');
+            if (!records || records.length === 0) {
+                records = [
+                    {
+                        id: 'REC-001',
+                        station: 'Hà Nam',
+                        date: '2026-12-04',
+                        sender: 'Kho Vật tư Trung tâm - Nguyễn Văn Hùng',
+                        receiver: 'TTVT Phủ Lý, Hà Nam - Phạm Minh Tuấn',
+                        content: 'Modem ONT WiFi 6 Dual-band (50 bộ), Dây thuê bao quang 2FO',
+                        packages: 4,
+                        amount: 450000,
+                        voucher: 'PX-2026/1201',
+                        note: 'Gửi xe tải tuyến Hà Nội - Phủ Lý (Đã kiểm đủ niêm phong)',
+                        createdBy: 'nhmai'
+                    },
+                    {
+                        id: 'REC-002',
+                        station: 'Ninh Bình',
+                        date: '2026-12-04',
+                        sender: 'Kho Thiết bị Truyền dẫn - Lê Thị Lan',
+                        receiver: 'Tổ VT Tam Điệp, Ninh Bình - Vũ Hoàng Nam',
+                        content: 'Thiết bị chuyển mạch Switch Layer 2 Cisco, Module quang SFP 10G',
+                        packages: 2,
+                        amount: 380000,
+                        voucher: 'PX-2026/1202',
+                        note: 'Hàng dễ vỡ, giao trực tiếp cho kỹ thuật trưởng trạm',
+                        createdBy: 'pxan'
+                    },
+                    {
+                        id: 'REC-003',
+                        station: 'Thanh Hóa',
+                        date: '2026-12-03',
+                        sender: 'Kho Tổng Khu vực - Trần Quốc Bảo',
+                        receiver: 'Kho VT Thanh Hóa - Lê Văn Cường',
+                        content: 'Cáp quang treo 24FO (2 cuộn 2000m), Măng xông quang 24FO',
+                        packages: 6,
+                        amount: 1250000,
+                        voucher: 'PX-2026/1198',
+                        note: 'Xe tải chuyên dụng VNPT vận chuyển',
+                        createdBy: 'nguyenvancuong1'
+                    },
+                    {
+                        id: 'REC-004',
+                        station: 'Tổ kỹ thuật',
+                        date: '2026-12-02',
+                        sender: 'Trạm Viễn thông Diễn Châu - Hồ Sỹ Đức',
+                        receiver: 'Tổ kỹ thuật Vô tuyến - Nguyễn Đình Nguyên',
+                        content: 'Card thu phát RRU 4G/5G Nokia, Cáp nhảy Feeder 1/2 inch',
+                        packages: 3,
+                        amount: 620000,
+                        voucher: 'PN-2026/0845',
+                        note: 'Thu hồi thiết bị về Tổ kỹ thuật bảo dưỡng định kỳ',
+                        createdBy: 'ndnguyen'
+                    },
+                    {
+                        id: 'REC-005',
+                        station: 'Hà Tĩnh',
+                        date: '2026-12-01',
+                        sender: 'Kho Vật tư Nghệ An - Đặng Thu Hà',
+                        receiver: 'TTVT Thạch Hà, Hà Tĩnh - Phan Văn Sáng',
+                        content: 'Bộ chia quang Splitter 1:16, Hộp phối quang ODF 24FO ngoài trời',
+                        packages: 5,
+                        amount: 540000,
+                        voucher: 'PX-2026/1189',
+                        note: 'Nhà xe Văn Minh giao tại bến xe Hà Tĩnh',
+                        createdBy: 'phanthihoa1'
+                    },
+                    {
+                        id: 'REC-006',
+                        station: 'Kỳ Nam',
+                        date: '2026-11-30',
+                        sender: 'Kho Vật tư Hà Tĩnh - Phan Văn Sáng',
+                        receiver: 'Trạm VT Kỳ Nam (Đèo Ngang) - Bùi Tiến Đạt',
+                        content: 'Ắc quy viễn thông Vision 12V-150Ah (4 bình), Bộ chỉnh lưu nguồn',
+                        packages: 5,
+                        amount: 890000,
+                        voucher: 'PX-2026/1180',
+                        note: 'Ứng cứu nguồn dự phòng trạm BTS Kỳ Nam',
+                        createdBy: 'btdat'
+                    },
+                    {
+                        id: 'REC-007',
+                        station: 'Thanh Hóa',
+                        date: '2026-11-28',
+                        sender: 'TTVT Bỉm Sơn, Thanh Hóa - Trịnh Văn Long',
+                        receiver: 'Kho Vật tư Trung tâm - Nguyễn Văn Hùng',
+                        content: 'Thiết bị đầu cuối GPON lỗi bảo hành (35 chiếc)',
+                        packages: 2,
+                        amount: 320000,
+                        voucher: 'PN-2026/0830',
+                        note: 'Gửi trả bảo hành đợt 4/2026',
+                        createdBy: 'chiennv3'
+                    },
+                    {
+                        id: 'REC-008',
+                        station: 'Hà Nam',
+                        date: '2026-11-25',
+                        sender: 'Kho Cáp & Phụ kiện - Hoàng Thị Ngọc',
+                        receiver: 'Tổ VT Duy Tiên, Hà Nam - Đỗ Quang Khải',
+                        content: 'Kẹp cáp, Đai inox, Móc treo cáp quang, Ống gen co nhiệt',
+                        packages: 8,
+                        amount: 410000,
+                        voucher: 'PX-2026/1164',
+                        note: 'Phục vụ ngầm hóa chỉnh trang tuyến cáp KCN Đồng Văn',
+                        createdBy: 'htngoc'
+                    },
+                    {
+                        id: 'REC-009',
+                        station: 'Ninh Bình',
+                        date: '2026-11-20',
+                        sender: 'Kho Thiết bị IP - Nguyễn Thị Thu Thủy',
+                        receiver: 'TTVT TP Ninh Bình - Phạm Quốc Việt',
+                        content: 'Bộ phát WiFi Mesh 6 (40 bộ), Đầu nối quang Fast Connector',
+                        packages: 4,
+                        amount: 360000,
+                        voucher: 'PX-2026/1142',
+                        note: 'Bổ sung vật tư phát triển thuê bao mới tháng 11',
+                        createdBy: 'nguyenthithuthuy'
+                    },
+                    {
+                        id: 'REC-010',
+                        station: 'Tổ kỹ thuật',
+                        date: '2026-11-15',
+                        sender: 'Kho Thiết bị Đo kiểm - Phan Thanh Hà',
+                        receiver: 'Tổ kỹ thuật Cơ điện - Trần Hữu Thành',
+                        content: 'Máy hàn cáp quang Fujikura 90S+, Máy đo OTDR Yokogawa',
+                        packages: 2,
+                        amount: 500000,
+                        voucher: 'PX-2026/1120',
+                        note: 'Chuyển phát nhanh Viettel Post có bảo hiểm thiết bị',
+                        createdBy: 'phanthanhha1'
+                    },
+                    {
+                        id: 'REC-011',
+                        station: 'Hà Tĩnh',
+                        date: '2026-10-18',
+                        sender: 'Kho Tổng Khu vực - Trần Quốc Bảo',
+                        receiver: 'TTVT Kỳ Anh, Hà Tĩnh - Lê Minh Đức',
+                        content: 'Cáp quang luồn cống 48FO (1500m), Băng báo hiệu cáp ngầm',
+                        packages: 4,
+                        amount: 1150000,
+                        voucher: 'PX-2026/1045',
+                        note: 'Vận chuyển xe cẩu tự hành vào tận kho Kỳ Anh',
+                        createdBy: 'ngannt'
+                    },
+                    {
+                        id: 'REC-012',
+                        station: 'Kỳ Nam',
+                        date: '2026-09-22',
+                        sender: 'Tổ kỹ thuật Truyền dẫn - Nguyễn Đình Nguyên',
+                        receiver: 'Trạm Lặp Kỳ Nam - Bùi Tiến Đạt',
+                        content: 'Tủ nguồn DC 48V, Dây tiếp địa đồng trần M50, Cọc tiếp địa',
+                        packages: 6,
+                        amount: 780000,
+                        voucher: 'PX-2026/0960',
+                        note: 'Gia cố chống sét trước mùa mưa bão',
+                        createdBy: 'kt.daivinh'
+                    },
+                    {
+                        id: 'REC-013',
+                        station: 'Thanh Hóa',
+                        date: '2026-08-14',
+                        sender: 'Kho Vật tư Trung tâm - Nguyễn Văn Hùng',
+                        receiver: 'TTVT Nghi Sơn, Thanh Hóa - Mai Văn Sơn',
+                        content: 'Thiết bị OLT Huawei MA5800-X7, Card GPON 16 port',
+                        packages: 3,
+                        amount: 950000,
+                        voucher: 'PX-2026/0812',
+                        note: 'Nâng cấp dung lượng hạ tầng KKT Nghi Sơn',
+                        createdBy: 'ththanh'
+                    },
+                    {
+                        id: 'REC-014',
+                        station: 'Hà Nam',
+                        date: '2026-07-10',
+                        sender: 'Kho Thiết bị Khách hàng - Hoàng Thị Ngọc',
+                        receiver: 'TTVT Lý Nhân, Hà Nam - Ngô Văn Thắng',
+                        content: 'Camera IP VNPT Home (60 chiếc), Thẻ nhớ chuyên dụng 64GB',
+                        packages: 3,
+                        amount: 290000,
+                        voucher: 'PX-2026/0705',
+                        note: 'Gửi xe khách tuyến cố định',
+                        createdBy: 'nhmai'
+                    }
+                ];
+                localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
+            }
+        }
+
+        function getUsersMap() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
+        }
+
+        function saveUsersMap(map, skipSync = false) {
+            localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(map));
+            if (!skipSync) {
+                pushCloudData('syncUsers', { usersMap: map });
+            }
+        }
+
+        function getRecords() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEYS.RECORDS) || '[]');
+        }
+
+        function saveRecords(list, skipSync = false) {
+            localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(list));
+            if (!skipSync) {
+                pushCloudData('syncRecords', { records: list });
+            }
+        }
+
+        // =========================================================================
+        // ĐỒNG BỘ DỮ LIỆU ĐA THIẾT BỊ QUA GOOGLE APPS SCRIPT & GOOGLE SHEETS
+        // =========================================================================
+        async function fetchCloudData(showNotify = false) {
+            if (!APPS_SCRIPT_URL) return;
+            const syncIcon = document.getElementById('sync-icon');
+            if (syncIcon) syncIcon.classList.add('fa-spin');
+
+            try {
+                const res = await fetch(APPS_SCRIPT_URL, { method: 'GET' });
+                const data = await res.json();
+                if (data.status === 'ok') {
+                    if (Array.isArray(data.records) && data.records.length > 0) {
+                        const normalizedRecords = data.records.map(r => ({
+                            ...r,
+                            date: String(r.date || '').slice(0, 10),
+                            packages: Number(r.packages || 0),
+                            amount: Number(r.amount || 0)
+                        }));
+                        saveRecords(normalizedRecords, true);
+                    } else if (Array.isArray(data.records) && data.records.length === 0) {
+                        // Nếu Google Sheet chưa có dữ liệu, đẩy dữ liệu mẫu ban đầu lên Cloud
+                        const localRecords = getRecords();
+                        if (localRecords.length > 0) {
+                            pushCloudData('syncRecords', { records: localRecords });
+                        }
+                    }
+
+                    if (data.usersMap && Object.keys(data.usersMap).length > 0) {
+                        const currentUsers = getUsersMap();
+                        const merged = { ...currentUsers, ...data.usersMap };
+                        saveUsersMap(merged, true);
+                    } else {
+                        const localUsers = getUsersMap();
+                        if (Object.keys(localUsers).length > 0) {
+                            pushCloudData('syncUsers', { usersMap: localUsers });
+                        }
+                    }
+
+                    if (currentUser) {
+                        renderTable();
+                        updateDashboard();
+                    }
+                    if (showNotify) {
+                        showToast('Đã đồng bộ dữ liệu mới nhất từ Google Sheet!', 'success');
+                    }
+                }
+            } catch (err) {
+                console.warn('Không tải được dữ liệu từ Cloud, dùng dữ liệu cache:', err);
+                if (showNotify) {
+                    showToast('Không thể kết nối máy chủ đồng bộ, đang hiển thị dữ liệu cục bộ.', 'error');
+                }
+            } finally {
+                if (syncIcon) syncIcon.classList.remove('fa-spin');
+            }
+        }
+
+        async function pushCloudData(action, payloadObj) {
+            if (!APPS_SCRIPT_URL) return;
+            try {
+                await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action, ...payloadObj })
+                });
+            } catch (err) {
+                console.warn('Lỗi đồng bộ lên Google Sheet:', err);
+            }
+        }
+
+        // =========================================================================
+        // 3. XỬ LÝ ĐĂNG NHẬP, ĐỔI MẬT KHẨU BẮT BUỘC & PHIÊN LÀM VIỆC
+        // =========================================================================
+        function renderUserChips() {
+            const container = document.getElementById('user-chips-container');
+            if (!container) return;
+            container.innerHTML = ALLOWED_USERS.map(u => `
+                <button type="button" onclick="quickFillUsername('${u}')" 
+                    class="px-2 py-0.5 bg-white hover:bg-[#E6F0FA] hover:text-[#005AAB] border border-slate-200 rounded-md text-[11px] font-mono transition">
+                    ${u}
+                </button>
+            `).join('');
+        }
+
+        function quickFillUsername(username) {
+            document.getElementById('username').value = username;
+            document.getElementById('password').focus();
+        }
+
+        function togglePasswordVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const usernameInput = document.getElementById('username').value.trim().toLowerCase();
+            const passwordInput = document.getElementById('password').value;
+            const errorBox = document.getElementById('login-error');
+            const errorText = document.getElementById('login-error-text');
+
+            const usersMap = getUsersMap();
+
+            if (!ALLOWED_USERS.includes(usernameInput) || !usersMap[usernameInput]) {
+                errorText.textContent = 'Tài khoản không tồn tại trong hệ thống VNPT.';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            const userObj = usersMap[usernameInput];
+            if (userObj.password !== passwordInput) {
+                errorText.textContent = 'Mật khẩu không chính xác. Vui lòng kiểm tra lại.';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            errorBox.classList.add('hidden');
+
+            // Kiểm tra điều kiện bắt buộc đổi mật khẩu lần đầu (hoặc mật khẩu vẫn là 123456)
+            if (userObj.mustChangePassword || userObj.password === '123456') {
+                pendingFirstLoginUser = usernameInput;
+                document.getElementById('force-pw-username').textContent = usernameInput;
+                document.getElementById('new-pw-input').value = '';
+                document.getElementById('confirm-pw-input').value = '';
+                document.getElementById('force-pw-error').classList.add('hidden');
+                document.getElementById('force-change-pw-modal').classList.remove('hidden');
+                return;
+            }
+
+            // Đăng nhập thành công
+            completeLogin(usernameInput);
+        });
+
+        // Xử lý Form bắt buộc đổi mật khẩu lần đầu
+        document.getElementById('force-pw-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const newPw = document.getElementById('new-pw-input').value;
+            const confirmPw = document.getElementById('confirm-pw-input').value;
+            const errorBox = document.getElementById('force-pw-error');
+            const errorText = document.getElementById('force-pw-error-text');
+
+            if (newPw.length < 6) {
+                errorText.textContent = 'Mật khẩu mới phải có đủ ít nhất 6 ký tự.';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            if (newPw === '123456') {
+                errorText.textContent = 'Mật khẩu mới không được trùng với mật khẩu mặc định 123456.';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            if (newPw !== confirmPw) {
+                errorText.textContent = 'Xác nhận mật khẩu mới không khớp. Vui lòng nhập lại.';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            // Lưu mật khẩu mới vào LocalStorage
+            const usersMap = getUsersMap();
+            if (pendingFirstLoginUser && usersMap[pendingFirstLoginUser]) {
+                usersMap[pendingFirstLoginUser].password = newPw;
+                usersMap[pendingFirstLoginUser].mustChangePassword = false;
+                saveUsersMap(usersMap);
+
+                document.getElementById('force-change-pw-modal').classList.add('hidden');
+                showToast('Đổi mật khẩu thành công! Chào mừng bạn đến với hệ thống VNPT.', 'success');
+                completeLogin(pendingFirstLoginUser);
+                pendingFirstLoginUser = null;
+            }
+        });
+
+        function completeLogin(username) {
+            currentUser = username;
+            localStorage.setItem(STORAGE_KEYS.SESSION, username);
+
+            // Cập nhật giao diện Header
+            document.getElementById('header-username').textContent = username;
+            document.getElementById('header-user-avatar').textContent = username.substring(0, 2).toUpperCase();
+
+            // Chuyển màn hình
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+
+            // Khởi tạo Dashboard & Bảng
+            initDashboardControls();
+            updateDashboard();
+            renderTable();
+        }
+
+        function logout() {
+            currentUser = null;
+            pendingFirstLoginUser = null;
+            localStorage.removeItem(STORAGE_KEYS.SESSION);
+
+            document.getElementById('force-change-pw-modal').classList.add('hidden');
+            document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('login-view').classList.remove('hidden');
+            document.getElementById('password').value = '';
+            document.getElementById('login-error').classList.add('hidden');
+        }
+
+        // Đổi mật khẩu chủ động từ Header
+        function openChangePasswordModal() {
+            document.getElementById('old-pw-input').value = '';
+            document.getElementById('user-new-pw-input').value = '';
+            document.getElementById('user-confirm-pw-input').value = '';
+            document.getElementById('user-pw-error').classList.add('hidden');
+            document.getElementById('user-change-pw-modal').classList.remove('hidden');
+        }
+
+        function closeChangePasswordModal() {
+            document.getElementById('user-change-pw-modal').classList.add('hidden');
+        }
+
+        document.getElementById('user-change-pw-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const oldPw = document.getElementById('old-pw-input').value;
+            const newPw = document.getElementById('user-new-pw-input').value;
+            const confirmPw = document.getElementById('user-confirm-pw-input').value;
+            const errorBox = document.getElementById('user-pw-error');
+            const errorText = document.getElementById('user-pw-error-text');
+
+            const usersMap = getUsersMap();
+            if (!currentUser || !usersMap[currentUser]) return;
+
+            if (usersMap[currentUser].password !== oldPw) {
+                errorText.textContent = 'Mật khẩu hiện tại không chính xác.';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            if (newPw.length < 6) {
+                errorText.textContent = 'Mật khẩu mới phải có ít nhất 6 ký tự.';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            if (newPw === '123456') {
+                errorText.textContent = 'Không được đặt lại mật khẩu mặc định 123456.';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            if (newPw !== confirmPw) {
+                errorText.textContent = 'Mật khẩu xác nhận không trùng khớp.';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            usersMap[currentUser].password = newPw;
+            usersMap[currentUser].mustChangePassword = false;
+            saveUsersMap(usersMap);
+
+            closeChangePasswordModal();
+            showToast('Cập nhật mật khẩu mới thành công!', 'success');
+        });
+
+        // =========================================================================
+        // 4. DASHBOARD THỐNG KÊ CHI PHÍ (NGÀY / TUẦN / THÁNG / NĂM) & CHART.JS
+        // =========================================================================
+        function initDashboardControls() {
+            setDashboardPeriod('month');
+        }
+
+        function setDashboardPeriod(period) {
+            currentPeriod = period;
+
+            // Update active button style
+            document.querySelectorAll('.period-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-[#005AAB]', 'shadow-xs');
+                btn.classList.add('text-slate-600', 'hover:text-slate-900');
+            });
+            const activeBtn = document.getElementById(`btn-period-${period}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'hover:text-slate-900');
+                activeBtn.classList.add('bg-white', 'text-[#005AAB]', 'shadow-xs');
+            }
+
+            // Render input chọn thời gian tương ứng
+            const container = document.getElementById('dashboard-picker-container');
+            const todayStr = '2026-12-04'; // Ngày hiện tại của hệ thống
+
+            if (period === 'day') {
+                container.innerHTML = `
+                    <input type="date" id="dash-date-val" value="${todayStr}" onchange="updateDashboard()"
+                        class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#005AAB]">
+                `;
+            } else if (period === 'week') {
+                container.innerHTML = `
+                    <input type="week" id="dash-week-val" value="2026-W49" onchange="updateDashboard()"
+                        class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#005AAB]">
+                `;
+            } else if (period === 'month') {
+                container.innerHTML = `
+                    <input type="month" id="dash-month-val" value="2026-12" onchange="updateDashboard()"
+                        class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#005AAB]">
+                `;
+            } else if (period === 'year') {
+                container.innerHTML = `
+                    <select id="dash-year-val" onchange="updateDashboard()"
+                        class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#005AAB]">
+                        <option value="2026" selected>Năm 2026</option>
+                        <option value="2025">Năm 2025</option>
+                    </select>
+                `;
+            }
+
+            updateDashboard();
+        }
+
+        // Helper: Lấy danh sách ngày (YYYY-MM-DD) trong một tuần ISO (YYYY-Www)
+        function getDatesOfISOWeek(weekStr) {
+            if (!weekStr || !weekStr.includes('-W')) return [];
+            const [yearStr, wStr] = weekStr.split('-W');
+            const year = parseInt(yearStr, 10);
+            const week = parseInt(wStr, 10);
+
+            const simple = new Date(Date.UTC(year, 0, 1 + (week - 1) * 7));
+            const dow = simple.getUTCDay();
+            const ISOweekStart = simple;
+            if (dow <= 4) {
+                ISOweekStart.setUTCDate(simple.getUTCDate() - simple.getUTCDay() + 1);
+            } else {
+                ISOweekStart.setUTCDate(simple.getUTCDate() + 8 - simple.getUTCDay());
+            }
+
+            const days = [];
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(ISOweekStart);
+                d.setUTCDate(ISOweekStart.getUTCDate() + i);
+                days.push(d.toISOString().slice(0, 10));
+            }
+            return days;
+        }
+
+        function updateDashboard() {
+            const allRecords = getRecords();
+            let filteredRecords = [];
+            let periodLabel = '';
+            let chartTitle = '';
+            let timeLabels = [];
+            let timeData = [];
+
+            if (currentPeriod === 'day') {
+                const selectedDate = document.getElementById('dash-date-val')?.value || '2026-12-04';
+                filteredRecords = allRecords.filter(r => r.date === selectedDate);
+                periodLabel = `Ngày ${formatDateVN(selectedDate)}`;
+                chartTitle = `Chi phí theo từng Tổ/Trạm trong ngày ${formatDateVN(selectedDate)}`;
+
+                // Biểu đồ theo 6 Tổ/Trạm trong ngày
+                timeLabels = STATIONS;
+                timeData = STATIONS.map(st =>
+                    filteredRecords.filter(r => r.station === st).reduce((sum, r) => sum + Number(r.amount || 0), 0)
+                );
+
+            } else if (currentPeriod === 'week') {
+                const selectedWeek = document.getElementById('dash-week-val')?.value || '2026-W49';
+                const weekDates = getDatesOfISOWeek(selectedWeek);
+                filteredRecords = allRecords.filter(r => weekDates.includes(r.date));
+
+                const startLabel = weekDates.length ? formatDateVN(weekDates[0]).slice(0, 5) : '';
+                const endLabel = weekDates.length ? formatDateVN(weekDates[6]) : '';
+                periodLabel = `Tuần ${selectedWeek.split('-W')[1]} (${startLabel} - ${endLabel})`;
+                chartTitle = `Biến động chi phí các ngày trong tuần (${startLabel} - ${endLabel})`;
+
+                const dayNames = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'CN'];
+                timeLabels = weekDates.map((d, idx) => `${dayNames[idx]} (${d.slice(8, 10)}/${d.slice(5, 7)})`);
+                timeData = weekDates.map(d =>
+                    filteredRecords.filter(r => r.date === d).reduce((sum, r) => sum + Number(r.amount || 0), 0)
+                );
+
+            } else if (currentPeriod === 'month') {
+                const selectedMonth = document.getElementById('dash-month-val')?.value || '2026-12'; // YYYY-MM
+                filteredRecords = allRecords.filter(r => r.date && r.date.startsWith(selectedMonth));
+                const [y, m] = selectedMonth.split('-');
+                periodLabel = `Tháng ${m}/${y}`;
+                chartTitle = `Biến động chi phí theo ngày trong Tháng ${m}/${y}`;
+
+                const daysInMonth = new Date(Number(y), Number(m), 0).getDate();
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const dayStr = String(d).padStart(2, '0');
+                    const fullDate = `${selectedMonth}-${dayStr}`;
+                    timeLabels.push(`${dayStr}/${m}`);
+                    const daySum = filteredRecords
+                        .filter(r => r.date === fullDate)
+                        .reduce((sum, r) => sum + Number(r.amount || 0), 0);
+                    timeData.push(daySum);
+                }
+
+            } else if (currentPeriod === 'year') {
+                const selectedYear = document.getElementById('dash-year-val')?.value || '2026';
+                filteredRecords = allRecords.filter(r => r.date && r.date.startsWith(selectedYear));
+                periodLabel = `Cả năm ${selectedYear}`;
+                chartTitle = `Tổng hợp chi phí 12 tháng - Năm ${selectedYear}`;
+
+                for (let m = 1; m <= 12; m++) {
+                    const mStr = String(m).padStart(2, '0');
+                    const prefix = `${selectedYear}-${mStr}`;
+                    timeLabels.push(`Tháng ${m}`);
+                    const monthSum = filteredRecords
+                        .filter(r => r.date && r.date.startsWith(prefix))
+                        .reduce((sum, r) => sum + Number(r.amount || 0), 0);
+                    timeData.push(monthSum);
+                }
+            }
+
+            // Tính toán 4 chỉ số KPI
+            const totalCost = filteredRecords.reduce((sum, r) => sum + Number(r.amount || 0), 0);
+            const totalTrips = filteredRecords.length;
+            const totalPackages = filteredRecords.reduce((sum, r) => sum + Number(r.packages || 0), 0);
+
+            // Tính chi phí theo từng Tổ/Trạm
+            const stationTotals = {};
+            STATIONS.forEach(st => stationTotals[st] = 0);
+            filteredRecords.forEach(r => {
+                if (stationTotals[r.station] !== undefined) {
+                    stationTotals[r.station] += Number(r.amount || 0);
+                }
+            });
+
+            let topStation = '--';
+            let topStationCost = 0;
+            Object.entries(stationTotals).forEach(([st, cost]) => {
+                if (cost > topStationCost) {
+                    topStationCost = cost;
+                    topStation = st;
+                }
+            });
+
+            // Cập nhật DOM KPI
+            document.getElementById('kpi-total-cost').textContent = formatCurrency(totalCost);
+            document.getElementById('kpi-period-label').innerHTML = `<i class="fa-regular fa-calendar"></i> ${periodLabel}`;
+            document.getElementById('kpi-total-trips').textContent = totalTrips.toLocaleString('vi-VN');
+            document.getElementById('kpi-total-packages').textContent = totalPackages.toLocaleString('vi-VN') + ' kiện';
+            document.getElementById('kpi-top-station').textContent = topStationCost > 0 ? topStation : 'Chưa phát sinh';
+            document.getElementById('kpi-top-station-cost').textContent = topStationCost > 0 ? formatCurrency(topStationCost) : '0 ₫';
+            document.getElementById('time-chart-title').textContent = chartTitle;
+
+            // Vẽ lại 2 biểu đồ
+            renderCharts(timeLabels, timeData, stationTotals);
+        }
+
+        function renderCharts(timeLabels, timeData, stationTotals) {
+            // 1. Biểu đồ cột biến động chi phí theo thời gian
+            const ctxTime = document.getElementById('costTimeChart').getContext('2d');
+            if (timeChartInstance) {
+                timeChartInstance.destroy();
+            }
+
+            timeChartInstance = new Chart(ctxTime, {
+                type: 'bar',
+                data: {
+                    labels: timeLabels,
+                    datasets: [{
+                        label: 'Chi phí vận chuyển (VNĐ)',
+                        data: timeData,
+                        backgroundColor: currentPeriod === 'day'
+                            ? STATIONS.map(st => STATION_COLORS[st])
+                            : 'rgba(0, 90, 171, 0.85)',
+                        hoverBackgroundColor: '#004280',
+                        borderRadius: 6,
+                        maxBarThickness: 36
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' Chi phí: ' + formatCurrency(context.raw);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#e2e8f0', borderDash: [4, 4] },
+                            ticks: {
+                                font: { size: 11, family: 'Inter' },
+                                callback: function(value) {
+                                    if (value >= 1000000) return (value / 1000000) + ' Tr';
+                                    if (value >= 1000) return (value / 1000) + 'k';
+                                    return value;
+                                }
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                font: { size: 10, family: 'Inter' },
+                                maxRotation: 45,
+                                minRotation: 0
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2. Biểu đồ Doughnut phân bổ theo 6 Tổ/Trạm
+            const ctxPie = document.getElementById('stationPieChart').getContext('2d');
+            if (pieChartInstance) {
+                pieChartInstance.destroy();
+            }
+
+            const pieValues = STATIONS.map(st => stationTotals[st]);
+            const hasData = pieValues.some(v => v > 0);
+
+            pieChartInstance = new Chart(ctxPie, {
+                type: 'doughnut',
+                data: {
+                    labels: STATIONS,
+                    datasets: [{
+                        data: hasData ? pieValues : [1],
+                        backgroundColor: hasData ? STATIONS.map(st => STATION_COLORS[st]) : ['#e2e8f0'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 10,
+                                padding: 10,
+                                font: { size: 11, family: 'Inter', weight: '500' }
+                            }
+                        },
+                        tooltip: {
+                            enabled: hasData,
+                            callbacks: {
+                                label: function(context) {
+                                    const val = context.raw;
+                                    const total = pieValues.reduce((a, b) => a + b, 0);
+                                    const pct = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
+                                    return ` ${context.label}: ${formatCurrency(val)} (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // =========================================================================
+        // 5. QUẢN LÝ BẢNG DỮ LIỆU 9 CỘT (THÊM / SỬA / XÓA / LỌC / XUẤT EXCEL)
+        // =========================================================================
+        function getFilteredTableRecords() {
+            const records = getRecords();
+            const keyword = document.getElementById('filter-search').value.trim().toLowerCase();
+            const station = document.getElementById('filter-station').value;
+            const dateFrom = document.getElementById('filter-date-from').value;
+            const dateTo = document.getElementById('filter-date-to').value;
+
+            return records
+                .filter(r => {
+                    if (station !== 'ALL' && r.station !== station) return false;
+                    if (dateFrom && r.date < dateFrom) return false;
+                    if (dateTo && r.date > dateTo) return false;
+                    if (keyword) {
+                        const haystack = `${r.station} ${r.sender} ${r.receiver} ${r.content} ${r.voucher} ${r.note}`.toLowerCase();
+                        if (!haystack.includes(keyword)) return false;
+                    }
+                    return true;
+                })
+                .sort((a, b) => b.date.localeCompare(a.date)); // Sắp xếp ngày mới nhất lên đầu
+        }
+
+        function renderTable() {
+            const list = getFilteredTableRecords();
+            const tbody = document.getElementById('records-table-body');
+            const tfoot = document.getElementById('records-table-foot');
+            const emptyState = document.getElementById('table-empty-state');
+
+            if (list.length === 0) {
+                tbody.innerHTML = '';
+                tfoot.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            let totalPackages = 0;
+            let totalAmount = 0;
+
+            tbody.innerHTML = list.map(r => {
+                totalPackages += Number(r.packages || 0);
+                totalAmount += Number(r.amount || 0);
+                const badgeColor = STATION_COLORS[r.station] || '#005AAB';
+
+                return `
+                    <tr class="hover:bg-[#F0F7FF]/70 transition">
+                        <td class="py-3 px-3.5 border-r border-slate-200/70 whitespace-nowrap">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold text-white shadow-2xs" style="background-color: ${badgeColor}">
+                                ${escapeHTML(r.station)}
+                            </span>
+                        </td>
+                        <td class="py-3 px-3.5 border-r border-slate-200/70 text-center whitespace-nowrap font-medium text-slate-700">
+                            ${formatDateVN(r.date)}
+                        </td>
+                        <td class="py-3 px-3.5 border-r border-slate-200/70 max-w-[200px]">
+                            <div class="font-medium text-slate-800 leading-snug">${escapeHTML(r.sender)}</div>
+                        </td>
+                        <td class="py-3 px-3.5 border-r border-slate-200/70 max-w-[200px]">
+                            <div class="font-medium text-slate-800 leading-snug">${escapeHTML(r.receiver)}</div>
+                        </td>
+                        <td class="py-3 px-3.5 border-r border-slate-200/70 max-w-[240px]">
+                            <div class="text-slate-700 leading-snug">${escapeHTML(r.content)}</div>
+                        </td>
+                        <td class="py-3 px-3 border-r border-slate-200/70 text-center font-bold text-slate-800 whitespace-nowrap">
+                            ${Number(r.packages).toLocaleString('vi-VN')}
+                        </td>
+                        <td class="py-3 px-3.5 border-r border-slate-200/70 text-right font-bold text-[#005AAB] whitespace-nowrap">
+                            ${formatCurrency(r.amount)}
+                        </td>
+                        <td class="py-3 px-3.5 border-r border-slate-200/70 whitespace-nowrap">
+                            <span class="px-2 py-0.5 bg-slate-100 border border-slate-200 rounded-md font-mono text-[11px] font-semibold text-slate-700">
+                                ${escapeHTML(r.voucher)}
+                            </span>
+                        </td>
+                        <td class="py-3 px-3.5 border-r border-slate-200/70 max-w-[200px] text-slate-500">
+                            <div>${escapeHTML(r.note || '')}</div>
+                            ${r.createdBy ? `<div class="text-[10px] text-slate-400 mt-0.5">Nhập bởi: ${escapeHTML(r.createdBy)}</div>` : ''}
+                        </td>
+                        <td class="py-3 px-3 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1">
+                                <button onclick="openRecordModal('${r.id}')" title="Chỉnh sửa"
+                                    class="p-1.5 rounded-lg text-[#005AAB] hover:bg-[#E6F0FA] transition">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button onclick="promptDeleteRecord('${r.id}')" title="Xóa phiếu"
+                                    class="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="5" class="py-3 px-4 text-right uppercase text-[11px] tracking-wider text-slate-600">
+                        Tổng cộng (${list.length} phiếu hiển thị):
+                    </td>
+                    <td class="py-3 px-3 text-center text-slate-900 border-x border-slate-200">
+                        ${totalPackages.toLocaleString('vi-VN')} kiện
+                    </td>
+                    <td class="py-3 px-3.5 text-right text-[#005AAB] text-sm border-r border-slate-200">
+                        ${formatCurrency(totalAmount)}
+                    </td>
+                    <td colspan="3" class="py-3 px-3.5"></td>
+                </tr>
+            `;
+        }
+
+        function resetTableFilters() {
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-station').value = 'ALL';
+            document.getElementById('filter-date-from').value = '';
+            document.getElementById('filter-date-to').value = '';
+            renderTable();
+        }
+
+        // Modal Thêm / Sửa bản ghi
+        function openRecordModal(id = null) {
+            const modal = document.getElementById('record-modal');
+            const title = document.getElementById('record-modal-title');
+            const form = document.getElementById('record-form');
+            form.reset();
+
+            if (id) {
+                const record = getRecords().find(r => r.id === id);
+                if (!record) return;
+                title.textContent = 'Chỉnh Sửa Phiếu Gửi / Nhận Vật Tư';
+                document.getElementById('record-id').value = record.id;
+                document.getElementById('field-station').value = record.station;
+                document.getElementById('field-date').value = record.date;
+                document.getElementById('field-sender').value = record.sender;
+                document.getElementById('field-receiver').value = record.receiver;
+                document.getElementById('field-content').value = record.content;
+                document.getElementById('field-packages').value = record.packages;
+                document.getElementById('field-amount').value = record.amount;
+                document.getElementById('field-voucher').value = record.voucher;
+                document.getElementById('field-note').value = record.note || '';
+            } else {
+                title.textContent = 'Thêm Mới Phiếu Gửi / Nhận Vật Tư';
+                document.getElementById('record-id').value = '';
+                document.getElementById('field-date').value = '2026-12-04';
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeRecordModal() {
+            document.getElementById('record-modal').classList.add('hidden');
+        }
+
+        document.getElementById('record-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('record-id').value;
+            const records = getRecords();
+
+            const payload = {
+                station: document.getElementById('field-station').value,
+                date: document.getElementById('field-date').value,
+                sender: document.getElementById('field-sender').value.trim(),
+                receiver: document.getElementById('field-receiver').value.trim(),
+                content: document.getElementById('field-content').value.trim(),
+                packages: parseInt(document.getElementById('field-packages').value, 10) || 1,
+                amount: parseInt(document.getElementById('field-amount').value, 10) || 0,
+                voucher: document.getElementById('field-voucher').value.trim(),
+                note: document.getElementById('field-note').value.trim()
+            };
+
+            if (id) {
+                const idx = records.findIndex(r => r.id === id);
+                if (idx !== -1) {
+                    records[idx] = { ...records[idx], ...payload };
+                    showToast('Đã cập nhật phiếu vật tư thành công!', 'success');
+                }
+            } else {
+                const newRecord = {
+                    id: 'REC-' + Date.now(),
+                    ...payload,
+                    createdBy: currentUser || 'system'
+                };
+                records.unshift(newRecord);
+                showToast('Đã thêm mới phiếu gửi/nhận vật tư!', 'success');
+            }
+
+            saveRecords(records);
+            closeRecordModal();
+            renderTable();
+            updateDashboard();
+        });
+
+        // Xóa bản ghi (dùng Modal xác nhận tùy chỉnh thay vì confirm())
+        function promptDeleteRecord(id) {
+            const record = getRecords().find(r => r.id === id);
+            if (!record) return;
+            recordIdToDelete = id;
+            document.getElementById('delete-confirm-desc').innerHTML = `
+                Bạn có chắc chắn muốn xóa phiếu <strong class="text-slate-800">${escapeHTML(record.voucher)}</strong> của đơn vị <strong class="text-[#005AAB]">${escapeHTML(record.station)}</strong>?
+            `;
+            document.getElementById('delete-confirm-modal').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            recordIdToDelete = null;
+            document.getElementById('delete-confirm-modal').classList.add('hidden');
+        }
+
+        document.getElementById('confirm-delete-btn').addEventListener('click', function() {
+            if (!recordIdToDelete) return;
+            const updated = getRecords().filter(r => r.id !== recordIdToDelete);
+            saveRecords(updated);
+            closeDeleteModal();
+            renderTable();
+            updateDashboard();
+            showToast('Đã xóa phiếu vật tư khỏi hệ thống.', 'info');
+        });
+
+        // Xuất dữ liệu CSV (tương thích hoàn hảo Excel tiếng Việt có dấu nhờ BOM UTF-8)
+        function exportToCSV() {
+            const list = getFilteredTableRecords();
+            if (list.length === 0) {
+                showToast('Không có dữ liệu để xuất file!', 'error');
+                return;
+            }
+
+            const headers = [
+                'TỔ/TRẠM',
+                'NGÀY THÁNG',
+                'ĐỊA ĐIỂM GỬI, NGƯỜI GỬI',
+                'ĐỊA ĐIỂM NHẬN, NGƯỜI NHẬN',
+                'NỘI DUNG (vật tư gì)',
+                'SỐ KIỆN',
+                'SỐ TIỀN (VNĐ)',
+                'SỐ PHIẾU NHẬP/ PHIẾU XUẤT',
+                'GHI CHÚ'
+            ];
+
+            const csvRows = [headers.join(',')];
+
+            list.forEach(r => {
+                const row = [
+                    `"${r.station.replace(/"/g, '""')}"`,
+                    `"${formatDateVN(r.date)}"`,
+                    `"${r.sender.replace(/"/g, '""')}"`,
+                    `"${r.receiver.replace(/"/g, '""')}"`,
+                    `"${r.content.replace(/"/g, '""')}"`,
+                    r.packages,
+                    r.amount,
+                    `"${r.voucher.replace(/"/g, '""')}"`,
+                    `"${(r.note || '').replace(/"/g, '""')}"`
+                ];
+                csvRows.push(row.join(','));
+            });
+
+            const csvString = '\uFEFF' + csvRows.join('\n');
+            const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `VNPT_QuanLy_GuiNhan_VatTu_${new Date().toISOString().slice(0, 10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('Đã xuất báo cáo Excel (CSV) thành công!', 'success');
+        }
+
+        // =========================================================================
+        // 6. TIỆN ÍCH ĐỊNH DẠNG & THÔNG BÁO TOAST
+        // =========================================================================
+        function formatCurrency(num) {
+            return Number(num || 0).toLocaleString('vi-VN') + ' ₫';
+        }
+
+        function formatDateVN(isoDate) {
+            if (!isoDate || !isoDate.includes('-')) return isoDate;
+            const [y, m, d] = isoDate.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const styles = {
+                success: 'bg-emerald-600 text-white border-emerald-700',
+                error: 'bg-red-600 text-white border-red-700',
+                info: 'bg-[#005AAB] text-white border-[#004280]'
+            };
+
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold animate-fade-in ${styles[type] || styles.info}`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icons[type] || icons.info} text-sm shrink-0"></i>
+                <span>${escapeHTML(message)}</span>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-6px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3200);
+        }
+
+        // =========================================================================
+        // 7. KHỞI CHẠY ỨNG DỤNG KHI TẢI TRANG
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            initStorage();
+            renderUserChips();
+
+            const dateDisplay = document.getElementById('current-date-display');
+            if (dateDisplay) {
+                dateDisplay.textContent = 'Thứ Sáu, 04/12/2026';
+            }
+
+            // Tải dữ liệu tài khoản và phiếu vật tư mới nhất từ Google Apps Script
+            await fetchCloudData(false);
+
+            // Kiểm tra phiên đăng nhập đã lưu
+            const savedSession = localStorage.getItem(STORAGE_KEYS.SESSION);
+            const usersMap = getUsersMap();
+            if (savedSession && ALLOWED_USERS.includes(savedSession) && usersMap[savedSession] && !usersMap[savedSession].mustChangePassword) {
+                completeLogin(savedSession);
+            }
+
+            // Tự động đồng bộ dữ liệu mỗi 30 giây khi đang đăng nhập
+            setInterval(() => {
+                if (currentUser && document.visibilityState === 'visible') {
+                    fetchCloudData(false);
+                }
+            }, 30000);
+        });
+    </script>
+</body>
+</html>
